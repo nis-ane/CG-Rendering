@@ -15,7 +15,7 @@ namespace lightwave {
 class Perspective : public Camera {
 public:
     Perspective(const Properties &properties) : Camera(properties) {
-        NOT_IMPLEMENTED
+        // NOT_IMPLEMENTED
 
         // hints:
         // * precompute any expensive operations here (most importantly
@@ -23,12 +23,20 @@ public:
         // * use m_resolution to find the aspect ratio of the image
     }
 
-    CameraSample sample(const Point2 &normalized, Sampler &rng) const override {
-        NOT_IMPLEMENTED
+    // CameraSample sample(const Point2 &normalized, Sampler &rng) const override {
+    //     NOT_IMPLEMENTED
 
-        // hints:
-        // * use m_transform to transform the local camera coordinate system
-        // into the world coordinate system
+    //     // hints:
+    //     // * use m_transform to transform the local camera coordinate system
+    //     // into the world coordinate system
+    // }
+
+
+    CameraSample sample(const Point2 &normalized, Sampler &rng) const override {
+    return CameraSample{
+    .ray = Ray(Vector(normalized.x(), normalized.x(), 0.f),
+                                Vector(0.f, 0.f, 1.f)),
+                    .weight = Color(1.0f)};
     }
 
     std::string toString() const override {
