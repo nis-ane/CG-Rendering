@@ -13,6 +13,9 @@ namespace lightwave {
  * ray.direction.y < 0 ).
  */
 class Perspective : public Camera {
+    float aspect_ratio;
+    float tanHFov;
+    std::string fovAxis;
 public:
     Perspective(const Properties &properties) : Camera(properties) {
         // NOT_IMPLEMENTED
@@ -21,22 +24,39 @@ public:
         // * precompute any expensive operations here (most importantly
         // trigonometric functions)
         // * use m_resolution to find the aspect ratio of the image
+        fovAxis = properties.get<std::string>("fovAxis");
+        const float fov = properties.get<float>("fov");
+        aspect_ratio = float(m_resolution.x())/float(m_resolution.y());    
+
+        // Compute inverse tan of Half FOV. The angle must be converted to radian
+        tanHFov = std::tan((fov / 2) * (M_PI / 180.0f)); 
     }
 
-    // CameraSample sample(const Point2 &normalized, Sampler &rng) const override {
-    //     NOT_IMPLEMENTED
-
-    //     // hints:
-    //     // * use m_transform to transform the local camera coordinate system
-    //     // into the world coordinate system
-    // }
-
-
     CameraSample sample(const Point2 &normalized, Sampler &rng) const override {
-    return CameraSample{
-    .ray = Ray(Vector(normalized.x(), normalized.x(), 0.f),
-                                Vector(0.f, 0.f, 1.f)),
-                    .weight = Color(1.0f)};
+        // hints:
+        // * use m_transform to transform the local camera coordinate system
+        // into the world coordinate system
+        float wraped_x=0.0f;
+        float wraped_y=0.0f;
+
+        // In case the fovAxis is x axis, We map NDC [-1,1] to [-tanHFov, -tanHfov] for x axis and we need to adjust the y axis according to aspect ratio
+        if(fovAxis == "x"){
+            wraped_x = normalized.x() * tanHFov;
+            wraped_y = (normalized.y()/ aspect_ratio)* tanHFov;
+        }
+
+        // In case the fovAxis is y axis, We map NDC [-1,1] to [-tanHFov, -tanHfov] for y axis and we need to adjust the x axis according to aspect ratio
+        else if(fovAxis == "y"){
+            wraped_x = normalized.x() * tanHFov * aspect_ratio;
+            wraped_y = normalized.y() * tanHFov;
+        }
+
+        Vector direction = Vector(wraped_x, wraped_y, 1);
+
+        return CameraSample{
+        .ray = Ray(Vector(0.0f, 0.0f, 0.0f),
+                            direction.normalized()),
+                        .weight = Color(1.0f)};
     }
 
     std::string toString() const override {
