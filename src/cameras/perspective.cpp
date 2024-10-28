@@ -51,12 +51,19 @@ public:
             wraped_y = normalized.y() * tanHFov;
         }
 
+        //Transformation of direction vector from CCS to WCS
         Vector direction = Vector(wraped_x, wraped_y, 1);
+        Vector wcs_direction = m_transform->apply(direction);
 
+        // Transformation of Origin from CCS to WCS. Origin is (0,0,0) in camera coordinate system.
+        Point origin = Point(0.0f,0.0f, 0.0f);
+        Point wcs_origin = m_transform->apply(origin);
+
+        // direction vector must be normalized
         return CameraSample{
-        .ray = Ray(Vector(0.0f, 0.0f, 0.0f),
-                            direction.normalized()),
-                        .weight = Color(1.0f)};
+        .ray = Ray(wcs_origin,
+                    wcs_direction.normalized()),
+        .weight = Color(1.0f)};
     }
 
     std::string toString() const override {
