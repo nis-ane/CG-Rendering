@@ -5,7 +5,11 @@
 
 namespace lightwave {
 
-void Instance::transformFrame(SurfaceEvent &surf, const Vector &wo) const {}
+void Instance::transformFrame(SurfaceEvent &surf, const Vector &wo) const {
+    surf.position = m_transform->apply(surf.position);
+    surf.shadingNormal = m_transform->applyNormal(surf.shadingNormal).normalized();
+    surf.geometryNormal = m_transform->applyNormal(surf.geometryNormal).normalized();
+}
 
 inline void validateIntersection(const Intersection &its) {
     // use the following macros to make debugginer easier:
@@ -49,11 +53,30 @@ bool Instance::intersect(const Ray &worldRay, Intersection &its,
 
     const float previousT = its.t;
     Ray localRay;
-    NOT_IMPLEMENTED
+    // NOT_IMPLEMENTED
 
     // hints:
     // * transform the ray (do not forget to normalize!)
     // * how does its.t need to change?
+    
+    // We transform Worl Ray into Local ray
+    // Note: m_transfrom is OCS -> WCS so we need to apply inverse
+    //direction is not normalised so we nned to normalise it
+    localRay  = m_transform->inverse(worldRay);
+    localRay.direction = localRay.direction.normalized();
+
+    // Here previous hit distance t are in world coordinate system
+    // Since intersection is being carried out in OCS we need to convert it as well
+    // We need to compute previous hit point and convert it into OCS
+    // Its distance from local ray origin is the t in the OCS
+    // In case t is infinity we will skip this computation 
+    if (previousT != std::numeric_limits<float>::infinity()) {
+        Point prevWorldHitPoint = worldRay.origin + previousT * worldRay.direction; 
+        Point prevObjHitPoint = m_transform->inverse(prevWorldHitPoint);
+        Vector prevObjHitDist = prevObjHitPoint-localRay.origin;
+        its.t = prevObjHitDist.length();
+    }
+
 
     const bool wasIntersected = m_shape->intersect(localRay, its, rng);
     if (wasIntersected) {
@@ -61,7 +84,19 @@ bool Instance::intersect(const Ray &worldRay, Intersection &its,
         validateIntersection(its);
         // hint: how does its.t need to change?
 
+        // The t we get is in object coordinate system
+        // We need to get value of t in world coordinate system
+        // We compute hit point and origin and transform it from OCS to WCS
+        Point hitPoint = its.position;
+        Point worldHitPoint = m_transform->apply(hitPoint);
+        Point worldRayOrigin = m_transform->apply(localRay.origin);
+
+        // We compute the distance between these two points which is out value of t in WCS
+        Vector worldHitDist = worldHitPoint-worldRayOrigin;
+        its.t = worldHitDist.length();
+
         transformFrame(its, -localRay.direction);
+
     } else {
         its.t = previousT;
     }
