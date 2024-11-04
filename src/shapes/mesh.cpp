@@ -48,6 +48,8 @@ protected:
         // * if m_smoothNormals is false, use the geometrical normal (can be
         // computed from the vertex positions)
 
+        float det_epsilon = 1e-6f;
+
         Point O = ray.origin;
         Vector D = ray.direction;
         Vector3i indices = m_triangles[primitiveIndex];
@@ -67,7 +69,7 @@ protected:
 
         // If determinant is 0 then ray is parallel to the plane. 
         // However we consider small value of determinant as also parallel rays
-        if (fabs(detM)< Epsilon){
+        if (fabs(detM)< det_epsilon){
             return false;
         } 
 
@@ -91,10 +93,6 @@ protected:
 
         its.t = t;
         its.position = position;
-
-        // if (detM < 0) {
-        //     N = -N;  // Flip shading normal for back-facing triangles
-        // }
 
         Vector normal;
         if (m_smoothNormals) {
