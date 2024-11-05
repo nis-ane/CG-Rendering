@@ -37,16 +37,19 @@ public:
      */
 
     Color Li(const Ray &ray, Sampler &rng) override {
+        // Intersect ray with scene
         Intersection its = m_scene->intersect(ray, rng);
         Vector normal;
         if (its){
+            // Get normal of intersection
             normal= its.shadingNormal;
+            // remap it to range [0,1) if true
             if(remap){
                 normal = (normal + Vector(1)) /2;
             }
             return Color(normal);
         }
-
+        // else return 0
         else{
             return Color(0);
         }   
@@ -65,6 +68,6 @@ public:
 
 } // namespace lightwave
 
-// this informs lightwave to use our class CameraIntegrator whenever a
-// <integrator type="camera" /> is found in a scene file
+// this informs lightwave to use our class NormalIntegrator whenever a
+// <integrator type="normal" /> is found in a scene file
 REGISTER_INTEGRATOR(NormalIntegrator, "normal")
