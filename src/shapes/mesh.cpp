@@ -38,7 +38,6 @@ protected:
 
     bool intersect(int primitiveIndex, const Ray &ray, Intersection &its,
                    Sampler &rng) const override {
-        NOT_IMPLEMENTED
 
         // hints:
         // * use m_triangles[primitiveIndex] to get the vertex indices of the
@@ -48,14 +47,103 @@ protected:
         //   * make sure that your shading frame stays orthonormal!
         // * if m_smoothNormals is false, use the geometrical normal (can be
         // computed from the vertex positions)
+
+        float det_epsilon = 1e-6f;
+
+        Point O = ray.origin;
+        Vector D = ray.direction;
+        Vector3i indices = m_triangles[primitiveIndex];
+        Vertex v0 = m_vertices[indices.x()];
+        Vertex v1 = m_vertices[indices.y()];
+        Vertex v2 = m_vertices[indices.z()];
+        
+        Vector E1 = v1.position-v0.position;
+        Vector E2 = v2.position-v0.position;
+        Vector N = E1.cross(E2);
+        Vector T = O - v0.position;
+
+        Vector P = D.cross(E2);
+        Vector Q = T.cross(E1);
+
+        float detM = P.dot(E1);
+
+        // If determinant is 0 then ray is parallel to the plane. 
+        // However we consider small value of determinant as also parallel rays
+        if (fabs(detM)< det_epsilon){
+            return false;
+        } 
+
+        float invDet = 1 / detM;
+        
+        float u = P.dot(T) * invDet;
+        if (u<0 || u>1){
+            return false;
+        }
+
+        float v = Q.dot(D) * invDet;
+        if (v<0 || u+v>1){
+            return false;
+        } 
+
+        float t = Q.dot(E2) * invDet;
+        if (t < Epsilon || t > its.t){
+            return false;
+        }
+        const Point position = ray(t);
+
+        its.t = t;
+        its.position = position;
+
+        Vector normal;
+        if (m_smoothNormals) {
+            Vector2 bary = Vector2(u,v);
+            Vertex hit = Vertex::interpolate(bary, v0, v1, v2);
+            normal = hit.normal;
+        }   
+
+        else {
+            normal = N;
+        }
+
+        normal = normal.normalized();
+        its.geometryNormal = N.normalized();
+        its.shadingNormal = normal;
+        its.tangent = E1.normalized();
+        return true;
     }
 
     Bounds getBoundingBox(int primitiveIndex) const override {
-        NOT_IMPLEMENTED
+        Vector3i indices = m_triangles[primitiveIndex];
+        Point v0 = m_vertices[indices.x()].position;
+        Point v1 = m_vertices[indices.y()].position;
+        Point v2 = m_vertices[indices.z()].position;
+
+
+        // Calculate the minimum coordinates for the bounding box
+        float minX = std::min({v0.x(), v1.x(), v2.x()});
+        float minY = std::min({v0.y(), v1.y(), v2.y()});
+        float minZ = std::min({v0.z(), v1.z(), v2.z()});
+
+        // Calculate the maximum coordinates for the bounding box
+        float maxX = std::max({v0.x(), v1.x(), v2.x()});
+        float maxY = std::max({v0.y(), v1.y(), v2.y()});
+        float maxZ = std::max({v0.z(), v1.z(), v2.z()});
+
+        // Create and return the bounding box using the calculated min/max points
+        return Bounds(Point(minX, minY, minZ), Point(maxX, maxY, maxZ));
     }
 
     Point getCentroid(int primitiveIndex) const override {
-        NOT_IMPLEMENTED
+        Vector3i indices = m_triangles[primitiveIndex];
+        Point v0 = m_vertices[indices.x()].position;
+        Point v1 = m_vertices[indices.y()].position;
+        Point v2 = m_vertices[indices.z()].position;
+        
+        float centroidX = (v0.x() + v1.x() + v2.x()) / 3.0f;
+        float centroidY = (v0.y() + v1.y() + v2.y()) / 3.0f;
+        float centroidZ = (v0.z() + v1.z() + v2.z()) / 3.0f;
+
+        return Point(centroidX, centroidY, centroidZ);
     }
 
 public:
