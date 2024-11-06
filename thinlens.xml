@@ -1,12 +1,12 @@
 <integrator type="aov" variable="normals">
     <scene>
         <camera type="thinlens" id="camera">
-            <integer name="width" value="100"/>
-            <integer name="height" value="100"/>
+            <integer name="width" value="512"/>
+            <integer name="height" value="512"/>
 
             <string name="fovAxis" value="x"/>
             <float name="fov" value="70"/>
-            <float name="focal_length" value="5"/>
+            <float name="focal_length" value="3"/>
             <float name="fstop" value="32"/>
 
             <transform>
@@ -49,7 +49,7 @@
         </instance>
         
     </scene>
-    <image id="./features/thinlens/focal_length_5_aperture_f32"/>
+    <image id="./features/thinlens/focal_length_3_aperture_f32"/>
     <sampler type="independent" count="16"/>
 </integrator>
 
