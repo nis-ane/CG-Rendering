@@ -9,9 +9,13 @@ class Sphere : public Shape {
         surf.position = position;
 
         // Normal points away from the position in opposite direction of origin;
-        surf.shadingNormal  = Vector(position.x(), position.y(), position.z());
-        surf.geometryNormal = Vector(position.x(), position.y(), position.z());
+        surf.shadingNormal  = Vector(position.x(), position.y(), position.z()).normalized();
+        surf.geometryNormal = Vector(position.x(), position.y(), position.z()).normalized();
 
+        // Tangent and bitangent computation is done in math.hpp
+        // So we specify arbitary tangent on basis of normal
+        // If normal is aligned with x axis we choose unit vector in y axis else unit vector in x axis.
+        surf.tangent = (std::fabs(surf.shadingNormal.x()) < 0.99) ? Vector(1, 0, 0) : Vector(0, 1, 0);
         // Set to 0 for now
         surf.pdf = 0;
     }
