@@ -16,6 +16,12 @@ class Sphere : public Shape {
         // So we specify arbitary tangent on basis of normal
         // If normal is aligned with x axis we choose unit vector in y axis else unit vector in x axis.
         surf.tangent = (std::fabs(surf.shadingNormal.x()) < 0.99) ? Vector(1, 0, 0) : Vector(0, 1, 0);
+
+        float phi = atan(position.y()/position.x());
+        float theta = acos(position.z()/Vector(position).length());
+
+        surf.uv.x() = (Pi + phi)/(2*Pi);
+        surf.uv.y() = theta/ M_PI;
         // Set to 0 for now
         surf.pdf = 0;
     }
@@ -31,7 +37,7 @@ public:
         Point o = ray.origin;
 
         //Compute the roots of the equation at^2 + bt + c = 0
-        float a = sqr(d.x()) + sqr(d.y()) + sqr(d.z());
+        float a = 1; //sqr(d.x()) + sqr(d.y()) + sqr(d.z());  //We can omit this a is always 1
         float b = 2*(d.x() * o.x() + d.y() * o.y() + d.z() * o.z());
         float c = sqr(o.x()) + sqr(o.y()) + sqr(o.z()) - sqr(radius);
 
