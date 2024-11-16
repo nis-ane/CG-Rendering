@@ -3,13 +3,33 @@
 namespace lightwave {
 
 class PointLight final : public Light {
+    Point position;
+    Vector power;
+
 public:
     PointLight(const Properties &properties) : Light(properties) {
+        position = properties.get<Vector>("position");
+        power = properties.get<Vector>("power");
     }
 
     DirectLightSample sampleDirect(const Point &origin,
                                    Sampler &rng) const override {
-        NOT_IMPLEMENTED
+        
+        // The vector from origin(point where light had intersected) to light position is the direction of the ray
+        // The direction is not from light to surface but instead towards the light direction
+        Vector rayDirection = position - origin;
+        // The distance is length between light poistion and intersection point
+        float d = rayDirection.length();
+        // We normalise the ray direction to get incident ray direction.
+        Vector wi = rayDirection.normalized();
+
+        // We know intensity for point source is the power/ (4* pi* d^2)
+        // d is the distance between light source and the surface
+        Vector intensity = power/(4*M_PI*d*d);
+        
+        return DirectLightSample{.wi = wi, 
+                                 .weight = Color(intensity),
+                                 .distance = d};
     }
 
     bool canBeIntersected() const override { return false; }

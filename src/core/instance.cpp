@@ -9,6 +9,7 @@ void Instance::transformFrame(SurfaceEvent &surf, const Vector &wo) const {
     surf.position = m_transform->apply(surf.position);
     surf.shadingNormal = m_transform->applyNormal(surf.shadingNormal).normalized();
     surf.geometryNormal = m_transform->applyNormal(surf.geometryNormal).normalized();
+    surf.tangent = m_transform->applyNormal(surf.tangent).normalized();
 }
 
 inline void validateIntersection(const Intersection &its) {
