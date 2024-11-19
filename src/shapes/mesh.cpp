@@ -94,13 +94,16 @@ protected:
         its.t = t;
         its.position = position;
 
+        // Interpolate for shading normal and uv mapping
         Vector normal;
+        Vector2 bary = Vector2(u,v);
+        Vertex hit = Vertex::interpolate(bary, v0, v1, v2);
+        // The texture coordinates are interpolated on basis of the vectices uv values.
+        its.uv  = hit.uv;
         if (m_smoothNormals) {
-            Vector2 bary = Vector2(u,v);
-            Vertex hit = Vertex::interpolate(bary, v0, v1, v2);
+            // Use interpolated normals if smooth flag is set
             normal = hit.normal;
         }   
-
         else {
             normal = N;
         }
