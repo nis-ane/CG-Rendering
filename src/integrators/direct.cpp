@@ -35,23 +35,33 @@ public:
      */
 
     Color Li(const Ray &ray, Sampler &rng) override {
-        // Intersect ray with scene
+        // Intersect ray from camera with scene
         Intersection its = m_scene->intersect(ray, rng);
+
         if (its){
-            // Get normal of intersection
+            // Sample the light from the light source
             LightSample light_sample = m_scene->sampleLight(rng);
+            // Get sample of directlight from the point of intersection to the light source
             DirectLightSample directSample = light_sample.light->sampleDirect(its.position, rng);
+
+            // Test for occlusion
+            // Trace along the path of light from point of intersection to light source. Call it secondary ray.
             Ray secRay = Ray(its.position, directSample.wi);
+            // Check if the secondary ray hits any object before it reaches light source.
             Intersection secits = m_scene->intersect(secRay, rng);
-            
-            if (secits.t < directSample.distance){
-                return its.evaluateEmission().value;
+            // In case it hits any object then at point of intersection light does not reach hence we return contribution of background environment map
+            if (secits){
+                // The intesection can be behind the light source as well so we need to take light distance into consideration as well
+                if (secits.t < directSample.distance){
+                    return its.evaluateEmission().value;
             }
+            }
+            // In case there is no occlusion we compute contribution due to the light source in direction wi
             BsdfEval bsdfValue = its.evaluateBsdf(directSample.wi);
             Color finalColor = directSample.weight * bsdfValue.value;
             return finalColor;
         }
-        // else return 0
+        // else return background environment
         else{
             return its.evaluateEmission().value;
         }   

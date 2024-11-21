@@ -95,6 +95,9 @@ bool Instance::intersect(const Ray &worldRay, Intersection &its,
         // We compute the distance between these two points which is out value of t in WCS
         Vector worldHitDist = worldHitPoint-worldRayOrigin;
         its.t = worldHitDist.length();
+        // The direction of ray that hit surface is also in local coordinates 
+        // it also needs to be changed to WCS
+        its.wo = m_transform->apply(its.wo);
 
         transformFrame(its, -localRay.direction);
 
