@@ -12,16 +12,9 @@ public:
 
     BsdfEval evaluate(const Point2 &uv, const Vector &wo,
                       const Vector &wi) const override {
-
-        //Checking facing normal
-        //In case angle between normal and viewing direction is greater than 90 degree we can specify 0 color
-        if (wo.z()<0 || wi.z()<0){
-            return BsdfEval{.value = Color(0)};
-        }
         
-        // Surface normal is [0, 0, 1] in local coordinates hence cos theta is its normalized z coordinate 
-        // wi should be normalised
-        float cosTheta = wi.z();  
+        // Get cosine of angle of wi with the normal
+        float cosTheta = Frame::absCosTheta(wi);
         // The bsdfValue is cos(theta) * B(wi, wo)
         // For Diffuse surface B(wi, wo) = albedo/pi
         Color bsdfValue = m_albedo->evaluate(uv) * (cosTheta/ M_PI);
