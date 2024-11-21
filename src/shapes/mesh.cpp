@@ -93,6 +93,7 @@ protected:
 
         its.t = t;
         its.position = position;
+        its.wo = -ray.direction.normalized();
 
         // Interpolate for shading normal and uv mapping
         Vector normal;
@@ -108,9 +109,8 @@ protected:
             normal = N;
         }
 
-        normal = normal.normalized();
         its.geometryNormal = N.normalized();
-        its.shadingNormal = normal;
+        its.shadingNormal = normal.normalized();
         its.tangent = E1.normalized();
         return true;
     }
