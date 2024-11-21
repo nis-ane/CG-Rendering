@@ -42,58 +42,82 @@ public:
 
     Color evaluate(const Point2 &uv) const override {
 
-        //Handling border management modes
-        Point2 borderAdjustedUV;
-        // Clamps the values between 0 and 1
-        if (m_border == BorderMode::Clamp) {
-            borderAdjustedUV.x() = clamp(uv.x(), 0.0f, 1.0f);
-            borderAdjustedUV.y() = clamp(uv.y(), 0.0f, 1.0f);
-        } 
-        // Subtracting the floored value from it gets its exact value between [0,1]^2
-        // 1.3 -> 1.3-1 = 0.3
-        // -4.7 -> -4.7 -(-5) = 0.3
-        else if (m_border == BorderMode::Repeat) {
-            // borderAdjustedUV.x() = fmod(uv.x(), 1);
-            // borderAdjustedUV.y() = fmod(uv.y(), 1);
-            borderAdjustedUV.x() = uv.x()- floor(uv.x());
-            borderAdjustedUV.y() = uv.y()- floor(uv.y());
-
-        }
-
-        // Map the texture coordinates to texture image resolution
+        // Map the texture coordinates to pixel space
+        // [0,1] is mapped to [res.x, res.y]. For hamster [23, 25]
         const Point2i resolution = m_image->resolution();
-        float x = borderAdjustedUV.x() * (resolution.x() - 1);
-        // The uv coordinate assumes v in up direction but the pixel values have y in down direction
-        // So for y coordinate we take complement to choose correct pixel values.
-        float y = (1-borderAdjustedUV.y()) * (resolution.y() - 1);
+        float x = uv.x() * (resolution.x());
+        float y = (1-uv.y()) * (resolution.y());  // Flip V-axis as y axes in image is downward
 
         // Nearest-neighbor sampling
         if (m_filter == FilterMode::Nearest) {
-            // rounding off the coordinates to mearest pixel values
-            int pixel_x = round(x);
-            int pixel_y = round(y);
-            return m_image->get(Point2i(pixel_x, pixel_y)) * m_exposure;
+            // Pixel 0 is at 0.5 in uv space.
+            // For nearest neighbour we want values from [0,1] to be mapped to Pixel 0 which mid way between 0 and 1
+            // Even x = 0.9 is expected to be assigned to pixel 0.
+            // So Flooring operation finds nearest neighbour.
+            int texel_x = floor(x);
+            int texel_y = floor(y);
+
+            // Apply clamp border handling to the texel coordinates 
+            if (m_border == BorderMode::Clamp) {
+                // Since now we are in discrete space the values of texel goes from (0 to res-1)
+                // Hence we clamp between [0, res-1]
+                texel_x = clamp(texel_x, 0, resolution.x()-1);
+                texel_y = clamp(texel_y, 0, resolution.y()-1);
+            } 
+            // Apply repeat border handling to the texel coordinates 
+            else if (m_border == BorderMode::Repeat) {
+                // For repeat we need to carry out modular operation
+                // However in cpp mod for negative value returns negative.
+                // For example -10 % 3 = -1. 
+                // So we need to add resolution to remainder and carry out mod again
+                // -10 % 3 = -1  ->  -1+3 -> 2 -> 2 % 3 = 2
+                texel_x = (texel_x % resolution.x() + resolution.x()) % resolution.x();
+                texel_y = (texel_y % resolution.y() + resolution.y()) % resolution.y();
+            }
+            return m_image->get(Point2i(texel_x, texel_y)) * m_exposure;
+        } 
 
         // Bilinear interpolation
-        } 
         else if (m_filter == FilterMode::Bilinear) {
-            int x0 = floor(x);
-            int y0 = floor(y);
+            // As mentioned the pixel 0 coordinates lies at 0.5
+            // Hence we need to handle the offset of 0.5. For rangle of [0.5, 1.5] we are to consider pixels 0 and 1.
+            // Example 1.3 -> The pixels to be considered for interpolation are 0 and 1. 
+            // So (1.3-0.5) -> 0.8 -> floor -> x0=0 and x1 = 1.  X value of 1.3 is 0.8 away from pixel 0 and 0.2 away from pixel 1.
+            int x0 = floor(x-0.5);
+            int y0 = floor(y-0.5); 
 
-            // in case the value lie exactly on the border then we will have x0 and y0 as height and width 
-            // In that case addition of 1 will cause overflow
-            int x1 = min(x0 + 1, resolution.x()-1);
-            int y1 = min(y0 + 1, resolution.y()-1);
+            int x1 = x0 + 1;
+            int y1 = y0 + 1;
 
-            // Get pixel valuesfor interpolation
+            // Get the offset
+            float tx = (x-0.5) -x0;
+            float ty = (y-0.5) -y0;
+
+            // Apply clamp  border handling to the pixel coordinates
+            if (m_border == BorderMode::Clamp) {
+                // Now we need to apply border consition for all 4 neighbour texels.
+                x0 = clamp(x0, 0, resolution.x() - 1);
+                y0 = clamp(y0, 0, resolution.y() - 1);
+
+                x1 = clamp(x1, 0, resolution.x() - 1);
+                y1 = clamp(y1, 0, resolution.y() - 1);
+            } 
+
+            // Apply repeat  border handling to the texel coordinates
+            else if (m_border == BorderMode::Repeat) {
+                // Now we need to apply border consition for all 4 neighbour texels.
+                x0 = ((x0 % resolution.x()) + resolution.x()) % resolution.x();
+                y0 = ((y0 % resolution.y()) + resolution.y()) % resolution.y();
+
+                x1 = ((x1 % resolution.x()) + resolution.x()) % resolution.x();
+                y1 = ((y1 % resolution.y()) + resolution.y()) % resolution.y();
+            }
+
+            // Get texel values for interpolation
             Color p00 = m_image->get(Point2i(x0, y0));
             Color p10 = m_image->get(Point2i(x1, y0));
             Color p01 = m_image->get(Point2i(x0, y1));
             Color p11 = m_image->get(Point2i(x1, y1));
-
-            // Get the offset
-            float tx = x- x0;
-            float ty = y- y0;
 
             // Linear interpolation between left and right
             Color p0 = (1-tx) * p00 + tx * p10;
@@ -104,7 +128,6 @@ public:
             Color p = (1-ty) * p0 + ty * p1;
             return p * m_exposure;
         }
-
         return Color(0.0f); 
     }
 
