@@ -17,8 +17,8 @@ class Sphere : public Shape {
         // If normal is aligned with x axis we choose unit vector in y axis else unit vector in x axis.
         surf.tangent = (std::fabs(surf.shadingNormal.x()) < 0.99) ? Vector(1, 0, 0) : Vector(0, 1, 0);
 
-        float phi = atan2(position.z(), position.x());
-        float theta = acos(-position.y()/Vector(position).length());
+        float phi = atan2(-position.z(), position.x());
+        float theta = acos(position.y()/Vector(position).length());
 
         surf.uv.x() = (Pi + phi)/(2*Pi);
         surf.uv.y() = theta/ Pi;
