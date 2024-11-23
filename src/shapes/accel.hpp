@@ -189,10 +189,70 @@ class AccelerationStructure : public Shape {
      * @param out bestSplitPosition The optimal split position, undefined if no
      * useful split exists
      */
-    void binning(const Node &node, int &bestSplitAxis,
-                 float &bestSplitPosition) {
-        NOT_IMPLEMENTED
+
+    void binning(const Node &node, int &bestSplitAxis, float &bestSplitPosition) {
+    const int numBins = 16; // Number of bins for partitioning
+    bestSplitAxis = -1;     // Initialize split axis to invalid
+    float bestCost = std::numeric_limits<float>::infinity();
+
+    // Iterate over all axes (x, y, z) to find the best split
+    for (int axis = 0; axis < 3; ++axis) {
+        // Initialize bins and associated data
+        Bounds bins[numBins];
+        int binCounts[numBins] = {0};
+        float binSize, minBound, maxBound;
+
+        // Get the axis range of the bounding box
+        minBound = node.aabb.min()[axis];
+        maxBound = node.aabb.max()[axis];
+        binSize = (maxBound - minBound) / numBins;
+
+        if (binSize <= 0.0f) continue; // no primitives so bbox is 0
+
+        // Assign the primitives to the bins
+        for (int i = 0; i < node.primitiveCount; ++i) {
+            int primitiveIndex = m_primitiveIndices[node.leftFirst + i];
+            float centroid = getCentroid(primitiveIndex)[axis];
+            int binIndex = std::min(numBins - 1, int((centroid - minBound) / binSize));
+            bins[binIndex].extend(getBoundingBox(primitiveIndex));
+            binCounts[binIndex]++;
+        }
+
+        // Get SAH costs for each split
+        Bounds leftBounds, rightBounds;
+        int leftCount = 0, rightCount = 0;
+        float leftSurfaceAreas[numBins], rightSurfaceAreas[numBins];
+
+        // Get left bounds and surface areas
+        for (int i = 0; i < numBins; ++i) {
+            leftBounds.extend(bins[i]);
+            leftSurfaceAreas[i] = surfaceArea(leftBounds);
+            leftCount += binCounts[i];
+        }
+
+        // Get right bounds and surface areas
+        rightBounds = Bounds::empty();
+        for (int i = numBins - 1; i >= 0; --i) {
+            rightBounds.extend(bins[i]);
+            rightSurfaceAreas[i] = surfaceArea(rightBounds);
+            rightCount += binCounts[i];
+        }
+
+        // Find costs at each split point
+        for (int i = 0; i < numBins - 1; ++i) {
+            float leftCost = leftSurfaceAreas[i] * leftCount;
+            float rightCost = rightSurfaceAreas[i + 1] * rightCount;
+            float totalCost = leftCost + rightCost;
+
+            if (totalCost < bestCost) {
+                bestCost = totalCost;
+                bestSplitAxis = axis;
+                bestSplitPosition = minBound + (i + 1) * binSize;
+            }
+        }
     }
+}
+
 
     /// @brief Attempts to subdivide a given BVH node.
     void subdivide(Node &parent) {
@@ -202,7 +262,7 @@ class AccelerationStructure : public Shape {
         }
 
         // set to true when implementing binning
-        static constexpr bool UseSAH = false;
+        static constexpr bool UseSAH = true;
 
         int splitAxis = -1;
         float splitPosition;
