@@ -18,7 +18,7 @@ public:
         // The direction of ray id the direction of directional light as all rays arrive parallel
         Vector wi =  direction.normalized();
         // The light source is assumed to be at infinity thus the rays arrive parallel
-        float d =  std::numeric_limits<float>::infinity();
+        float d =  Infinity;
         
         return DirectLightSample{.wi = wi, 
                                  .weight = Color(intensity), 
