@@ -26,6 +26,26 @@ public:
         // * make use of std::atan2 instead of tangent function.
         // * check out the safe versions of sine and cosine, e.g. safe_acos
         // in math.hpp to avoid problematic edge cases
+
+        Vector localDirection;
+        // Transform direction from world to local coordinate system
+        // The m_transform is from Local to World so we need to apply inverse
+        if(m_transform){
+            localDirection = m_transform->inverse(direction);
+        }
+        else{
+            localDirection = direction;
+        }
+
+        // Compute azimuth and zenith angle
+        float phi = atan2(-localDirection.z(), localDirection.x());
+        float theta = safe_acos(localDirection.y()/localDirection.length()); 
+
+        // Phi is in range [-pi, pi]. So we first add pi -> [0, 2pi]. And normalise by 2pi
+        warped.x() = (Pi + phi)/(2*Pi);
+        // theta is in range of [0, pi] -> normalise by pi
+        warped.y() = (theta/ Pi);
+
         return {
             .value = m_texture->evaluate(warped),
         };
