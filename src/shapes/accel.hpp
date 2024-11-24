@@ -191,67 +191,80 @@ class AccelerationStructure : public Shape {
      */
 
     void binning(const Node &node, int &bestSplitAxis, float &bestSplitPosition) {
-    const int numBins = 16; // Number of bins for partitioning
-    bestSplitAxis = -1;     // Initialize split axis to invalid
-    float bestCost = std::numeric_limits<float>::infinity();
+        const int numBins = 16; // Number of bins for partitioning
+        float bestCost = Infinity; // Initilialize best cost to infinity
 
-    // Iterate over all axes (x, y, z) to find the best split
-    for (int axis = 0; axis < 3; ++axis) {
-        // Initialize bins and associated data
-        Bounds bins[numBins];
-        int binCounts[numBins] = {0};
-        float binSize, minBound, maxBound;
+        // Iterate over all axes (x, y, z) to find the best split
+        for (int axis = 0; axis < 3; axis++) {
+            // Initialize bins and associated data
+            Bounds bins[numBins];
+            int binCounts[numBins] = {};
+            float binSize, minBound, maxBound;
 
-        // Get the axis range of the bounding box
-        minBound = node.aabb.min()[axis];
-        maxBound = node.aabb.max()[axis];
-        binSize = (maxBound - minBound) / numBins;
+            // Get the axis range of the bounding box
+            minBound = node.aabb.min()[axis];
+            maxBound = node.aabb.max()[axis];
+            
+            // if nimbound and max bound is same the bbox cant have primitives
+            // We will have 0 binSize leading to divide by zero
+            if (maxBound == minBound) continue; 
 
-        if (binSize <= 0.0f) continue; // no primitives so bbox is 0
+            binSize = (maxBound - minBound) / numBins;
 
-        // Assign the primitives to the bins
-        for (int i = 0; i < node.primitiveCount; ++i) {
-            int primitiveIndex = m_primitiveIndices[node.leftFirst + i];
-            float centroid = getCentroid(primitiveIndex)[axis];
-            int binIndex = std::min(numBins - 1, int((centroid - minBound) / binSize));
-            bins[binIndex].extend(getBoundingBox(primitiveIndex));
-            binCounts[binIndex]++;
-        }
+            // Assign the primitives to the bins
+            for (int i = 0; i < node.primitiveCount; i++) {
+                int primitiveIndex = m_primitiveIndices[node.leftFirst + i];
+                // Get the centroid of triangle primitive and get value for given axes
+                float centroid = getCentroid(primitiveIndex)[axis];
+                // Assign traingle to the bin 
+                int binIndex = min(numBins - 1, int((centroid - minBound) / binSize));
+                // Update the bounding box of bin on basis of bounding box of primitive
+                bins[binIndex].extend(getBoundingBox(primitiveIndex));
+                binCounts[binIndex]++;
+            }
 
-        // Get SAH costs for each split
-        Bounds leftBounds, rightBounds;
-        int leftCount = 0, rightCount = 0;
-        float leftSurfaceAreas[numBins], rightSurfaceAreas[numBins];
+            //  We just need to check form (numBins-1) splits so the arrays are of size (numBins-1)
+            int leftCount[numBins-1] = {}, rightCount[numBins-1] = {};
+            float leftSurfaceAreas[numBins-1] = {}, rightSurfaceAreas[numBins-1] = {};
 
-        // Get left bounds and surface areas
-        for (int i = 0; i < numBins; ++i) {
-            leftBounds.extend(bins[i]);
-            leftSurfaceAreas[i] = surfaceArea(leftBounds);
-            leftCount += binCounts[i];
-        }
+            Bounds leftBounds = Bounds::empty();
+            Bounds rightBounds = Bounds::empty();
+            // Stores cumulative sum for right and left bins as we iterate through them
+            int rightSum = 0; 
+            int leftSum = 0;
 
-        // Get right bounds and surface areas
-        rightBounds = Bounds::empty();
-        for (int i = numBins - 1; i >= 0; --i) {
-            rightBounds.extend(bins[i]);
-            rightSurfaceAreas[i] = surfaceArea(rightBounds);
-            rightCount += binCounts[i];
-        }
+            // For each split compute counts and area of left and right bins simulataneously
+            // the left bins iteration start from [0 to 14] for n_bins = 16
+            // Right bin iteration starts from [14 to 0] n_bins = 16
+            for (int i = 0; i < numBins-1; i++) {
+                // For left bins
+                leftSum += binCounts[i];
+                leftCount[i] = leftSum;
+                leftBounds.extend(bins[i]);
+                leftSurfaceAreas[i] = surfaceArea(leftBounds);
 
-        // Find costs at each split point
-        for (int i = 0; i < numBins - 1; ++i) {
-            float leftCost = leftSurfaceAreas[i] * leftCount;
-            float rightCost = rightSurfaceAreas[i + 1] * rightCount;
-            float totalCost = leftCost + rightCost;
+                // For right bins we start from the end
+                rightSum += binCounts[numBins - 1 - i];
+                rightCount[numBins - 2 - i] = rightSum;
+                rightBounds.extend(bins[numBins - 1 - i]);
+                rightSurfaceAreas[numBins - 2 - i] = surfaceArea(rightBounds);
+            }
 
-            if (totalCost < bestCost) {
-                bestCost = totalCost;
-                bestSplitAxis = axis;
-                bestSplitPosition = minBound + (i + 1) * binSize;
+            // Find costs at each split point
+            for (int i = 0; i < numBins - 1; i++) {
+                float leftCost = leftSurfaceAreas[i] * leftCount[i];
+                float rightCost = rightSurfaceAreas[i] * rightCount[i];
+                float splitCost = leftCost + rightCost;
+
+                // If given split has less cost than best cost then update the split and cost
+                if (splitCost < bestCost) {
+                    bestCost = splitCost;
+                    bestSplitAxis = axis;
+                    bestSplitPosition = minBound + (i + 1) * binSize;
+                }
             }
         }
     }
-}
 
 
     /// @brief Attempts to subdivide a given BVH node.
