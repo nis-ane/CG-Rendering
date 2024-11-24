@@ -192,52 +192,58 @@ class AccelerationStructure : public Shape {
 
     void binning(const Node &node, int &bestSplitAxis, float &bestSplitPosition) {
         const int numBins = 16; // Number of bins for partitioning
-        float bestCost = Infinity;
+        float bestCost = Infinity; // Initilialize best cost to infinity
 
         // Iterate over all axes (x, y, z) to find the best split
         for (int axis = 0; axis < 3; axis++) {
             // Initialize bins and associated data
             Bounds bins[numBins];
-            int binCounts[numBins] = {0};
+            int binCounts[numBins] = {};
             float binSize, minBound, maxBound;
 
             // Get the axis range of the bounding box
             minBound = node.aabb.min()[axis];
             maxBound = node.aabb.max()[axis];
-            for (int i = 0; i < node.primitiveCount; i++) {
-                int primitiveIndex = m_primitiveIndices[node.leftFirst + i];
-                float centroid = getCentroid(primitiveIndex)[axis];
-                minBound = min(minBound, centroid);
-                maxBound = max(maxBound, centroid);
-            }
             
-            binSize = (maxBound - minBound) / numBins;
+            // if nimbound and max bound is same the bbox cant have primitives
+            // We will have 0 binSize leading to divide by zero
+            if (maxBound == minBound) continue; 
 
-            if (binSize <= 0.0f) continue; // no primitives so bbox is 0
+            binSize = (maxBound - minBound) / numBins;
 
             // Assign the primitives to the bins
             for (int i = 0; i < node.primitiveCount; i++) {
                 int primitiveIndex = m_primitiveIndices[node.leftFirst + i];
+                // Get the centroid of triangle primitive and get value for given axes
                 float centroid = getCentroid(primitiveIndex)[axis];
+                // Assign traingle to the bin 
                 int binIndex = min(numBins - 1, int((centroid - minBound) / binSize));
+                // Update the bounding box of bin on basis of bounding box of primitive
                 bins[binIndex].extend(getBoundingBox(primitiveIndex));
                 binCounts[binIndex]++;
             }
 
-            // Get SAH costs for each split
-            int leftCount[numBins-1] = {0}, rightCount[numBins-1] = {0};
-            float leftSurfaceAreas[numBins-1], rightSurfaceAreas[numBins-1];
+            //  We just need to check form (numBins-1) splits so the arrays are of size (numBins-1)
+            int leftCount[numBins-1] = {}, rightCount[numBins-1] = {};
+            float leftSurfaceAreas[numBins-1] = {}, rightSurfaceAreas[numBins-1] = {};
 
             Bounds leftBounds = Bounds::empty();
             Bounds rightBounds = Bounds::empty();
+            // Stores cumulative sum for right and left bins as we iterate through them
             int rightSum = 0; 
             int leftSum = 0;
+
+            // For each split compute counts and area of left and right bins simulataneously
+            // the left bins iteration start from [0 to 14] for n_bins = 16
+            // Right bin iteration starts from [14 to 0] n_bins = 16
             for (int i = 0; i < numBins-1; i++) {
+                // For left bins
                 leftSum += binCounts[i];
                 leftCount[i] = leftSum;
                 leftBounds.extend(bins[i]);
                 leftSurfaceAreas[i] = surfaceArea(leftBounds);
-                
+
+                // For right bins we start from the end
                 rightSum += binCounts[numBins - 1 - i];
                 rightCount[numBins - 2 - i] = rightSum;
                 rightBounds.extend(bins[numBins - 1 - i]);
@@ -248,10 +254,11 @@ class AccelerationStructure : public Shape {
             for (int i = 0; i < numBins - 1; i++) {
                 float leftCost = leftSurfaceAreas[i] * leftCount[i];
                 float rightCost = rightSurfaceAreas[i] * rightCount[i];
-                float totalCost = leftCost + rightCost;
+                float splitCost = leftCost + rightCost;
 
-                if (totalCost < bestCost) {
-                    bestCost = totalCost;
+                // If given split has less cost than best cost then update the split and cost
+                if (splitCost < bestCost) {
+                    bestCost = splitCost;
                     bestSplitAxis = axis;
                     bestSplitPosition = minBound + (i + 1) * binSize;
                 }
