@@ -25,7 +25,7 @@ public:
 
         // We know intensity for point source is the power/ (4* pi* d^2)
         // d is the distance between light source and the surface
-        Vector intensity = power/(4*M_PI*d*d);
+        Vector intensity = power/(Pi4*d*d);
         
         return DirectLightSample{.wi = wi, 
                                  .weight = Color(intensity),
