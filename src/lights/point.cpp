@@ -5,11 +5,14 @@ namespace lightwave {
 class PointLight final : public Light {
     Point position;
     Vector power;
+    Vector intensity;
 
 public:
     PointLight(const Properties &properties) : Light(properties) {
         position = properties.get<Vector>("position");
         power = properties.get<Vector>("power");
+        intensity = power * Inv4Pi;
+
     }
 
     DirectLightSample sampleDirect(const Point &origin,
@@ -25,10 +28,10 @@ public:
 
         // We know intensity for point source is the power/ (4* pi* d^2)
         // d is the distance between light source and the surface
-        Vector intensity = power/(Pi4*d*d);
+        Vector scaled_intensity = intensity/(d*d);
         
         return DirectLightSample{.wi = wi, 
-                                 .weight = Color(intensity),
+                                 .weight = Color(scaled_intensity),
                                  .distance = d};
     }
 
