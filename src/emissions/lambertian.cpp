@@ -7,11 +7,16 @@ class Lambertian : public Emission {
 
 public:
     Lambertian(const Properties &properties) {
+        // Get the texture parameters from the properties
         m_emission = properties.get<Texture>("emission");
     }
 
     EmissionEval evaluate(const Point2 &uv, const Vector &wo) const override {
-        NOT_IMPLEMENTED
+        // Evaluate emission value at given uv coordinate
+        Color emissionValue = m_emission -> evaluate(uv);
+
+        return EmissionEval{.value = emissionValue};
+
     }
 
     std::string toString() const override {
