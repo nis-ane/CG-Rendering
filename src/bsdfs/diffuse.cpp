@@ -15,16 +15,41 @@ public:
                         
         // Need to check if wo and wi are in the same hemisphere
         // Get cosine of angle of wi with the normal
-        float cosTheta = Frame::absCosTheta(wi);
+        Vector wi_corrected = wi;
+        if (wo.z() < 0) {
+            wi_corrected.z() *= -1;
+        }
+        float cosTheta = Frame::absCosTheta(wi_corrected);
         // The bsdfValue is cos(theta) * B(wi, wo)
         // For Diffuse surface B(wi, wo) = albedo/pi
-        Color bsdfValue = m_albedo->evaluate(uv) * (cosTheta/Pi);
+        Color bsdfValue = m_albedo->evaluate(uv) * (cosTheta * InvPi);
         return BsdfEval{.value = bsdfValue};
     }
 
     BsdfSample sample(const Point2 &uv, const Vector &wo,
                       Sampler &rng) const override {
-        NOT_IMPLEMENTED
+        
+        // Get the sample direction sampled in cosine hemisphere
+        Vector samplesDir = squareToCosineHemisphere(rng.next2D());
+        // Get its probability density in sampled direction
+        float pdf = cosineHemispherePdf(samplesDir);
+        // In case pdf is 0 we have invalid Bsdf Sample
+        if(pdf == 0){
+            return BsdfSample::invalid();
+        }
+        // Evaluate the weigth
+        // Weight = cos(theta) * B(wi, wo)/pdf
+        // For Diffuse surface B(wi, wo) = albedo/pi
+        Color bsdfValue = m_albedo->evaluate(uv) * InvPi;
+        float cosTheta = Frame::absCosTheta(samplesDir);
+        Color weight = bsdfValue * cosTheta/pdf;
+
+        // return te sample
+        return BsdfSample{
+            .wi = samplesDir.normalized(),
+            .weight = weight
+        };
+
     }
 
     std::string toString() const override {
