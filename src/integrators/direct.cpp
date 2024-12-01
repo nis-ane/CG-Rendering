@@ -37,29 +37,53 @@ public:
     Color Li(const Ray &ray, Sampler &rng) override {
         // Intersect ray from camera with scene
         Intersection its = m_scene->intersect(ray, rng);
-
+        Color finalColor = Color(0);
         if (its){
+            finalColor += its.evaluateEmission().value;
             // Sample the light from the light source
             LightSample light_sample = m_scene->sampleLight(rng);
-            // Get sample of directlight from the point of intersection to the light source
-            DirectLightSample directSample = light_sample.light->sampleDirect(its.position, rng);
+            // probability of light sampling
+            float lightProb = light_sample.probability;
 
-            // Test for occlusion
-            // Trace along the path of light from point of intersection to light source. Call it secondary ray.
-            Ray secRay = Ray(its.position, directSample.wi);
-            // Check if the secondary ray hits any object before it reaches light source.
-            Intersection secits = m_scene->intersect(secRay, rng);
-            // In case it hits any object then at point of intersection light does not reach hence we return contribution of background environment map
-            if (secits){
-                // The intesection can be behind the light source as well so we need to take light distance into consideration as well
-                if (secits.t < directSample.distance){
-                    return its.evaluateEmission().value;
+            // We add contribution of light only if there is light source with probabiltiy 
+            if (lightProb > 0){
+                // Get sample of directlight from the point of intersection to the light source
+                DirectLightSample directSample = light_sample.light->sampleDirect(its.position, rng);
+
+                // Test for occlusion
+                // Trace along the path of light from point of intersection to light source. Call it secondary ray.
+                Ray secRay = Ray(its.position, directSample.wi);
+                // Check if the secondary ray hits any object before it reaches light source.
+                Intersection secits = m_scene->intersect(secRay, rng);
+                // In case it hits any object then at point of intersection light does not reach hence we return contribution of background environment map
+                if (secits && secits.t < directSample.distance ){
+                    // The intesection can be behind the light source as well so we need to take light distance into consideration as well
+                    finalColor += secits.evaluateEmission().value;
+                }
+                else{
+                // In case there is no occlusion we compute contribution due to the light source in direction wi
+                BsdfEval bsdfValue = its.evaluateBsdf(directSample.wi);
+                // For Monte Carlo Integration we have I = 1/N sum(f/p)
+                // The average and sum takes place in intergator.cpp. we are returning f/p. So we need to divide by probability of light source.
+                finalColor += directSample.weight * bsdfValue.value / lightProb;
+                }
             }
+            
+            // We need to sample BSDF at given intersection and trace the ray along it
+            BsdfSample bsdfSample = its.sampleBsdf(rng);
+            // Check if sampled bsdf is valid
+            if (!bsdfSample.isInvalid()){
+                Ray sampledRay = Ray(its.position, bsdfSample.wi);
+                // Intersect any object along the sampled ray
+                Intersection sampledits = m_scene->intersect(sampledRay, rng);
+                // Evaluate the emission of intersected image and add contribution
+                // In case of no intersection evaluate background emission
+                // evaluateEmission checks whether instance is there or not and directs to respective case
+                // The emission value needs to be weighted by the sample weight
+                finalColor += sampledits.evaluateEmission().value * bsdfSample.weight;
             }
-            // In case there is no occlusion we compute contribution due to the light source in direction wi
-            BsdfEval bsdfValue = its.evaluateBsdf(directSample.wi);
-            Color finalColor = directSample.weight * bsdfValue.value;
             return finalColor;
+
         }
         // else return background environment
         else{
