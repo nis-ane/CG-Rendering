@@ -97,7 +97,7 @@ bool Instance::intersect(const Ray &worldRay, Intersection &its,
         its.t = worldHitDist.length();
         // The direction of ray that hit surface is also in local coordinates 
         // it also needs to be changed to WCS
-        its.wo = m_transform->apply(its.wo);
+        its.wo = m_transform->apply(its.wo).normalized();
 
         transformFrame(its, -localRay.direction);
 
