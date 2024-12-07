@@ -20,7 +20,18 @@ public:
 
     BsdfSample sample(const Point2 &uv, const Vector &wo,
                       Sampler &rng) const override {
-        NOT_IMPLEMENTED
+        
+        if(wo.z()<0){
+            return BsdfSample::invalid();
+        }
+
+        Vector wi = reflect(wo, Vector(0,0,1));
+        Color weight  = m_reflectance ->evaluate(uv);
+        
+        return BsdfSample{
+            .wi = wi.normalized(),
+            .weight = weight
+        };
     }
 
     std::string toString() const override {
