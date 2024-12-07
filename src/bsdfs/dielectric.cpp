@@ -25,7 +25,43 @@ public:
 
     BsdfSample sample(const Point2 &uv, const Vector &wo,
                       Sampler &rng) const override {
-        NOT_IMPLEMENTED
+
+        float cosTheta = Frame::cosTheta(wo);
+        float eta = m_ior->scalar(uv);
+        Vector normal = Vector(0,0,1);
+        // In case the ray is coming from inside of the dielectrics we need to invert eta cosine of angle and normal vector
+        if (cosTheta<0){
+            eta = 1/eta;
+            cosTheta = -cosTheta;
+            // normal = Vector(0,0,-1);
+        }
+
+        // Get the Reflectance and transmisttance factor using Fresnel
+        float R = fresnelDielectric(cosTheta, eta);
+        float T = 1-R;
+        // Randomly sample value between [0,1] to choose importance for reflectance or transmittance
+        float importance_sample = rng.next();
+        Vector wi;
+        Color weight;
+        // If importance sampling is less than reflectance factor we reflect else transmit
+        if(importance_sample < R){
+            wi = reflect(wo, normal);
+            weight  = m_reflectance->evaluate(uv);
+        }
+        else{
+            wi = refract(wo, normal, eta);
+            // // In case 
+            if (wi.isZero()) { 
+                return BsdfSample::invalid();
+            }
+            weight = m_transmittance ->evaluate(uv) / sqr(eta);
+        }
+
+
+        return BsdfSample{
+            .wi = wi.normalized(),
+            .weight = weight
+        };
     }
 
     std::string toString() const override {
