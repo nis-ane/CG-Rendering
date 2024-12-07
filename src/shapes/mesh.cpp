@@ -93,8 +93,8 @@ protected:
 
         its.t = t;
         its.position = position;
-        its.wo = -ray.direction.normalized();
-
+        // The direction that hit intersection object is set in scene.cpp line 115 so no need to set it 
+        
         // Interpolate for shading normal and uv mapping
         Vector normal;
         Vector2 bary = Vector2(u,v);
