@@ -9,19 +9,48 @@ struct DiffuseLobe {
     Color color;
 
     BsdfEval evaluate(const Vector &wo, const Vector &wi) const {
-        NOT_IMPLEMENTED
-
         // hints:
         // * copy your diffuse bsdf evaluate here
         // * you do not need to query a texture, the albedo is given by `color`
+
+         // Need to check if wo and wi are in the same hemisphere
+        if (!Frame::sameHemisphere(wo, wi)){
+            return BsdfEval::invalid();
+        }
+
+        // Get cosine of angle of wi with the normal
+        float cosTheta = Frame::absCosTheta(wi);
+        // The bsdfValue is cos(theta) * B(wi, wo)
+        // For Diffuse surface B(wi, wo) = albedo/pi
+        Color bsdfValue = color * (cosTheta * InvPi);
+        return BsdfEval{.value = bsdfValue};
     }
 
     BsdfSample sample(const Vector &wo, Sampler &rng) const {
-        NOT_IMPLEMENTED
-
         // hints:
         // * copy your diffuse bsdf evaluate here
         // * you do not need to query a texture, the albedo is given by `color`
+
+        // Get the sample direction sampled in cosine hemisphere
+        Vector samplesDir = squareToCosineHemisphere(rng.next2D());
+        // Get its probability density in sampled direction
+        float pdf = cosineHemispherePdf(samplesDir);
+        // In case pdf is 0 we have invalid Bsdf Sample
+        if(pdf == 0){
+            return BsdfSample::invalid();
+        }
+        // Evaluate the weigth
+        // Weight = cos(theta) * B(wi, wo)/pdf
+        // For Diffuse surface B(wi, wo) = albedo/pi
+        Color bsdfValue = color * InvPi;
+        float cosTheta = Frame::absCosTheta(samplesDir);
+        Color weight = bsdfValue * cosTheta/pdf;
+
+        // return te sample
+        return BsdfSample{
+            .wi = samplesDir.normalized(),
+            .weight = weight
+        };
     }
 };
 
@@ -30,23 +59,72 @@ struct MetallicLobe {
     Color color;
 
     BsdfEval evaluate(const Vector &wo, const Vector &wi) const {
-        NOT_IMPLEMENTED
-
         // hints:
         // * copy your roughconductor bsdf evaluate here
         // * you do not need to query textures
         //   * the reflectance is given by `color'
         //   * the variable `alpha' is already provided for you
+
+         // hints:
+        // * the microfacet normal can be computed from `wi' and `wo'
+        
+        if (!Frame::sameHemisphere(wo, wi)){
+            return BsdfEval::invalid(); // invalid sample
+        }
+
+        // reflectance of the texture
+        const Color reflectance = color;
+
+        // computing microfacet normal (half vector)
+        const Vector wm = (wi + wo).normalized();
+
+        //microfacet distribution
+        const float D = microfacet::evaluateGGX(alpha, wm);
+
+        // computing masking(G1(wi)) and shadowing(G1(wo)) functions
+        const float G1_i = microfacet::smithG1(alpha, wm, wi);
+        const float G1_o = microfacet::smithG1(alpha, wm, wo);
+
+        // computing cosines for denominator and gives non-negative result
+        const float cosTheta_o = Frame::absCosTheta(wo);
+
+        // combine evrything in the formula 
+        // bsdf value = fr(wi, x wo) * |cos(theta_i)|
+        // So the theta from denominator is cancelled
+        const Color bsdfValue = (reflectance * D * G1_i * G1_o)/(4 * cosTheta_o);
+        return BsdfEval{.value = bsdfValue};
+
     }
 
     BsdfSample sample(const Vector &wo, Sampler &rng) const {
-        NOT_IMPLEMENTED
-
         // hints:
         // * copy your roughconductor bsdf sample here
         // * you do not need to query textures
         //   * the reflectance is given by `color'
         //   * the variable `alpha' is already provided for you
+
+        // how much light is reflected
+        const Color reflectance = color;
+
+        // microfacet normal wm based on outgoing direction wo
+        // rng.next2D gives random numbers for sampling
+        const Vector wm = microfacet::sampleGGXVNDF(alpha, wo, rng.next2D());
+
+        // compute incoming direction by reflecting the outgoing direction around sampled wm
+        const Vector wi = reflect(wo, wm);
+        const float G1_i = microfacet::smithG1(alpha, wm, wi);
+
+        // The weight = fr(wi, x wo) * |cos(theta_i)|/p(wi)
+        // fr = [R* D* G(wi) *G(wo)] / [4 *cos(theta_i) * cos(theta_o)]
+        // p(wi) = p(wm)/4|wm. wo| = [D*G(wo)|wm.wo|] / [cos(theta_o) * 4|wm.wo|] = [D*G(wo)] / [cos(theta_o) * 4]
+        // weight = R * G(wi)
+        Color weight = reflectance * G1_i;
+        
+        // return bsdf sample
+        return BsdfSample{
+            .wi = wi,
+            .weight = weight,
+        };
     }
 };
 
@@ -102,10 +180,12 @@ public:
         PROFILE("Principled")
 
         const auto combination = combine(uv, wo);
-        NOT_IMPLEMENTED
 
         // hint: evaluate `combination.diffuse` and `combination.metallic` and
         // combine their results
+        BsdfEval diffuse_bsdf = combination.diffuse.evaluate(wo, wi);
+        BsdfEval mettalic_bsdf = combination.metallic.evaluate(wo, wi);
+        return BsdfEval{.value = diffuse_bsdf.value + mettalic_bsdf.value};
     }
 
     BsdfSample sample(const Point2 &uv, const Vector &wo,
@@ -113,10 +193,20 @@ public:
         PROFILE("Principled")
 
         const auto combination = combine(uv, wo);
-        NOT_IMPLEMENTED
 
         // hint: sample either `combination.diffuse` (probability
         // `combination.diffuseSelectionProb`) or `combination.metallic`
+        float importance_sample = rng.next();
+        
+        BsdfSample combination_sample;
+        // If importance sampling is less than reflectance factor we reflect else transmit
+        if(importance_sample < combination.diffuseSelectionProb){
+            combination_sample = combination.diffuse.sample(wo, rng);
+        }
+        else{
+            combination_sample = combination.metallic.sample(wo, rng);
+        }
+        return combination_sample;
     }
 
     std::string toString() const override {
