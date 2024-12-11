@@ -17,8 +17,7 @@ namespace lightwave {
  * @endcode
  */
 class DirectLightIntegrator : public SamplingIntegrator {
-    /// @brief Whether to remap the normal vector or not
-
+    
 
 public:
     DirectLightIntegrator(const Properties &properties)
@@ -35,10 +34,13 @@ public:
      */
 
     Color Li(const Ray &ray, Sampler &rng) override {
+        // We want <Lo(x,wo)> = Le(x,wo) + [fr(wi,x,wo)/(p(wi))] * |cos(theta_i)| <Li(x,wi)> 
+
         // Intersect ray from camera with scene
         Intersection its = m_scene->intersect(ray, rng);
         Color finalColor = Color(0);
         if (its){
+            // This is Le(x, wo). Gives the contribution if intersecting point x has any emission 
             finalColor += its.evaluateEmission().value;
             // Sample the light from the light source
             LightSample light_sample = m_scene->sampleLight(rng);
@@ -55,17 +57,17 @@ public:
                 Ray secRay = Ray(its.position, directSample.wi);
                 // Check if the secondary ray hits any object before it reaches light source.
                 Intersection secits = m_scene->intersect(secRay, rng);
-                // In case it hits any object then at point of intersection light does not reach hence we return contribution of background environment map
-                if (secits && secits.t < directSample.distance ){
+                // In case it does not hits any object then at point of intersection light reach hence we add contribution.
+                if (!(secits && secits.t < directSample.distance)){
                     // The intesection can be behind the light source as well so we need to take light distance into consideration as well
-                    finalColor += secits.evaluateEmission().value;
-                }
-                else{
-                // In case there is no occlusion we compute contribution due to the light source in direction wi
-                BsdfEval bsdfValue = its.evaluateBsdf(directSample.wi);
-                // For Monte Carlo Integration we have I = 1/N sum(f/p)
-                // The average and sum takes place in intergator.cpp. we are returning f/p. So we need to divide by probability of light source.
-                finalColor += directSample.weight * bsdfValue.value / lightProb;
+                    // In case there is no occlusion we compute contribution due to the light source in direction wi
+                    BsdfEval bsdfValue = its.evaluateBsdf(directSample.wi);
+                    // For Monte Carlo Integration we have I = 1/N sum(f/p)
+                    // The average and sum takes place in intergator.cpp. we are returning f/p. So we need to divide by probability of light source.
+                    finalColor += directSample.weight * bsdfValue.value / lightProb;
+                    // This term bsdfValuev= cos(theta) * fr(wi,x,wo) 
+                    // Direct sample weight = Li(x, wi)/p(wi) = Le(x, -wi)/p(wi) in case of direct light
+                    //So we are adding   [fr(wi,x,wo)/(p(wi))] * |cos(theta_i)| <Li(x,wi)> 
                 }
             }
             

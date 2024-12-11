@@ -12,6 +12,9 @@ public:
     }
 
     EmissionEval evaluate(const Point2 &uv, const Vector &wo) const override {
+        if(wo.z()<0){
+            return EmissionEval::invalid();
+        }
         // Evaluate emission value at given uv coordinate
         Color emissionValue = m_emission -> evaluate(uv);
 

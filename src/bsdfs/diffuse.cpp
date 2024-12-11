@@ -14,12 +14,12 @@ public:
                       const Vector &wi) const override {
                         
         // Need to check if wo and wi are in the same hemisphere
-        // Get cosine of angle of wi with the normal
-        Vector wi_corrected = wi;
-        if (wo.z() < 0) {
-            wi_corrected.z() *= -1;
+        if (!Frame::sameHemisphere(wo, wi)){
+            return BsdfEval::invalid();
         }
-        float cosTheta = Frame::absCosTheta(wi_corrected);
+
+        // Get cosine of angle of wi with the normal
+        float cosTheta = Frame::absCosTheta(wi);
         // The bsdfValue is cos(theta) * B(wi, wo)
         // For Diffuse surface B(wi, wo) = albedo/pi
         Color bsdfValue = m_albedo->evaluate(uv) * (cosTheta * InvPi);

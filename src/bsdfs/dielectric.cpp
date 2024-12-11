@@ -50,7 +50,7 @@ public:
         }
         else{
             wi = refract(wo, normal, eta);
-            // // In case 
+            // In case of total internal reflection return invalid bsdf 
             if (wi.isZero()) { 
                 return BsdfSample::invalid();
             }
