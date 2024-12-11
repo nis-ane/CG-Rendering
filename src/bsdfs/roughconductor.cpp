@@ -16,6 +16,13 @@ public:
 
     BsdfEval evaluate(const Point2 &uv, const Vector &wo,
                       const Vector &wi) const override {
+        // hints:
+        // * the microfacet normal can be computed from `wi' and `wo'
+
+        if (!Frame::sameHemisphere(wo, wi)){
+            return BsdfEval::invalid(); // invalid sample
+        }
+
         // Using the squared roughness parameter results in a more gradual
         // transition from specular to rough. For numerical stability, we avoid
         // extremely specular distributions (alpha values below 10^-3)
@@ -35,21 +42,25 @@ public:
         const float G1_o = microfacet::smithG1(alpha, wm, wo);
 
         // computing cosines for denominator and gives non-negative result
-        const float cosTheta_i = Frame::absCosTheta(wi); 
         const float cosTheta_o = Frame::absCosTheta(wo);
 
         // combine evrything in the formula 
-        const Color bsdfValue = (reflectance * D * G1_i * G1_o)/(4 * cosTheta_i * cosTheta_o);
+        // bsdf value = fr(wi, x wo) * |cos(theta_i)|
+        // So the theta from denominator is cancelled
+        const Color bsdfValue = (reflectance * D * G1_i * G1_o)/(4 * cosTheta_o);
         return BsdfEval{.value = bsdfValue};
-        // hints:
-        // * the microfacet normal can be computed from `wi' and `wo'
     }
 
     BsdfSample sample(const Point2 &uv, const Vector &wo,
                       Sampler &rng) const override {
+        // hints:
+        // * do not forget to cancel out as many terms from your equations as
+        // possible!
+        //   (the resulting sample weight is only a product of two factors)
+        
         const auto alpha = std::max(float(1e-3), sqr(m_roughness->scalar(uv)));
 
-        // how uch light is reflected
+        // how much light is reflected
         const Color reflectance = m_reflectance ->evaluate(uv);
 
         // microfacet normal wm based on outgoing direction wo
@@ -58,28 +69,20 @@ public:
 
         // compute incoming direction by reflecting the outgoing direction around sampled wm
         const Vector wi = reflect(wo, wm);
+        const float G1_i = microfacet::smithG1(alpha, wm, wi);
 
-        // to make sure that wi is in same hemisphere as the surface normal
-        if (!Frame::sameHemisphere(wo, wi)){
-            return {}; // invalid sample
-        }
-        // masking function - for shadowing/masking
-        const float G1_o = microfacet::smithG1(alpha, wm, wo);
-        const float jacobian = microfacet::detReflection(wm, wo);
-        const Color weight = (reflectance * G1_o)/abs(wm.dot(wo));
-
-        // including pdf as part of weight 
-        weight / microfacet::pdfGGXVNDF(alpha, wm, wo) * abs(Frame::absCosTheta(wi));
+        // The weight = fr(wi, x wo) * |cos(theta_i)|/p(wi)
+        // fr = [R* D* G(wi) *G(wo)] / [4 *cos(theta_i) * cos(theta_o)]
+        // p(wi) = p(wm)/4|wm. wo| = [D*G(wo)|wm.wo|] / [cos(theta_o) * 4|wm.wo|] = [D*G(wo)] / [cos(theta_o) * 4]
+        // weight = R * G(wi)
+        Color weight = reflectance * G1_i;
         
         // return bsdf sample
         return BsdfSample{
             .wi = wi,
             .weight = weight,
         };
-        // hints:
-        // * do not forget to cancel out as many terms from your equations as
-        // possible!
-        //   (the resulting sample weight is only a product of two factors)
+        
     }
 
     std::string toString() const override {
