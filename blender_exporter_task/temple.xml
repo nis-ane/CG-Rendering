@@ -1,0 +1,36 @@
+<scene id="scene">
+  <camera type="perspective">
+    <integer name="width" value="1920"/>
+    <integer name="height" value="1080"/>
+    <float name="fov" value="71.508"/>
+    <string name="fovAxis" value="x"/>
+    <transform>
+      <matrix value="0.96593,-0.053812,0.25316,-7,  -5.2003e-10,-0.97815,-0.20791,12,  0.25882,0.20083,-0.94482,25,  0,0,0,1"/>
+    </transform>
+  </camera>
+  <light type="directional" direction="0.041455,0.9525,0.30169" intensity="10,1.9804,1.8858"/>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/tample_02.png"/>
+      <texture name="roughness" type="constant" value="0.50682"/>
+      <texture name="metallic" type="constant" value="0.73864"/>
+      <texture name="specular" type="constant" value="0.5"/>
+    </bsdf>
+    <texture name="normal" type="constant" value="0.5,0.5,1"/>
+    <shape type="mesh" filename="meshes/Plane.017.ply"/>
+    <transform>
+      <matrix value="1,0,0,0,  0,-4.3711e-08,1,0,  0,-1,-4.3711e-08,0,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <light type="envmap">
+    <texture type="constant" value="0.050876,0.050876,0.050876"/>
+    <transform>
+      <matrix value="1,0,0,0,  0,0,1,0,  0,-1,0,0,  0,0,0,1"/>
+    </transform>
+  </light>
+</scene>
+<integrator type="pathtracer" depth="10">
+  <ref id="scene"/>
+  <image id="temple"/>
+  <sampler type="independent" count="64"/>
+</integrator>
