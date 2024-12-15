@@ -29,8 +29,15 @@ public:
     BsdfSample sample(const Point2 &uv, const Vector &wo,
                       Sampler &rng) const override {
         
+        if(wo.z()<=0){
+            return BsdfSample::invalid();
+        }
         // Get the sample direction sampled in cosine hemisphere
         Vector samplesDir = squareToCosineHemisphere(rng.next2D());
+
+        if (samplesDir.z() <= 0.0f) {
+            return BsdfSample::invalid();
+        }
         // Get its probability density in sampled direction
         float pdf = cosineHemispherePdf(samplesDir);
         // In case pdf is 0 we have invalid Bsdf Sample
@@ -42,7 +49,7 @@ public:
         // For Diffuse surface B(wi, wo) = albedo/pi
         Color bsdfValue = m_albedo->evaluate(uv) * InvPi;
         float cosTheta = Frame::absCosTheta(samplesDir);
-        Color weight = bsdfValue * cosTheta/pdf;
+        Color weight = bsdfValue * cosTheta/(pdf);
 
         // return te sample
         return BsdfSample{

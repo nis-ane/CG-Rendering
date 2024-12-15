@@ -31,6 +31,9 @@ struct DiffuseLobe {
         // * copy your diffuse bsdf evaluate here
         // * you do not need to query a texture, the albedo is given by `color`
 
+        if(wo.z()<0){
+            return BsdfSample::invalid();
+        }
         // Get the sample direction sampled in cosine hemisphere
         Vector samplesDir = squareToCosineHemisphere(rng.next2D());
         // Get its probability density in sampled direction
@@ -103,6 +106,9 @@ struct MetallicLobe {
         //   * the reflectance is given by `color'
         //   * the variable `alpha' is already provided for you
 
+        if(wo.z()<0){
+            return BsdfSample::invalid();
+        }
         // how much light is reflected
         const Color reflectance = color;
 
@@ -201,12 +207,18 @@ public:
         BsdfSample combination_sample;
         // If importance sampling is less than reflectance factor we reflect else transmit
         if(importance_sample < combination.diffuseSelectionProb){
-            combination_sample = combination.diffuse.sample(wo, rng);
+            BsdfSample diffuse_sample = combination.diffuse.sample(wo, rng);
+            diffuse_sample.weight /= combination.diffuseSelectionProb;
+            // combination_sample = combination.diffuse.sample(wo, rng);
+            return diffuse_sample;
         }
         else{
-            combination_sample = combination.metallic.sample(wo, rng);
+            BsdfSample mettalic_sample = combination.metallic.sample(wo, rng);
+            mettalic_sample.weight /= (1-combination.diffuseSelectionProb);
+            // combination_sample = combination.metallic.sample(wo, rng);
+            return mettalic_sample;
         }
-        return combination_sample;
+        // return combination_sample;
     }
 
     std::string toString() const override {
