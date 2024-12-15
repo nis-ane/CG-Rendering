@@ -38,7 +38,6 @@ public:
 
         // Get the Reflectance and transmisttance factor using Fresnel
         float R = fresnelDielectric(cosTheta, eta);
-        float T = 1-R;
         // Randomly sample value between [0,1] to choose importance for reflectance or transmittance
         float importance_sample = rng.next();
         Vector wi;
