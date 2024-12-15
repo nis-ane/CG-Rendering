@@ -57,6 +57,10 @@ public:
         // * do not forget to cancel out as many terms from your equations as
         // possible!
         //   (the resulting sample weight is only a product of two factors)
+
+        if(wo.z()<0){
+            return BsdfSample::invalid();
+        }
         
         const auto alpha = std::max(float(1e-3), sqr(m_roughness->scalar(uv)));
 
