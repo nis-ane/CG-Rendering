@@ -97,7 +97,10 @@ bool Instance::intersect(const Ray &worldRay, Intersection &its,
         its.t = worldHitDist.length();
 
         // The direction that hit intersection object is set in scene.cpp line 115 so no need to set it 
-
+        if(m_normal){
+            Color normal_texture =  m_normal->evaluate(its.uv);
+            its.shadingNormal = Vector(normal_texture.r(), normal_texture.g(), normal_texture.b());
+        }
         transformFrame(its, -localRay.direction);
 
     } else {
