@@ -7,17 +7,17 @@
             <string name="fovAxis" value="x"/>
             <float name="fov" value="90"/>
             <transform>
-                <lookat origin="0,5,10" target="0,0,0" up="0,-1,0"/>
+                <lookat origin="0,-50,-20" target="0,0,0" up="1,0,1"/>
                 <!-- <lookat origin="0,13,0" target="0,1,1" up="0,0,1"/> -->
                 <!-- <lookat origin="13,5,0" target="0,0,0" up="0,-1,0"/> -->
             </transform>
         </camera>
 
         <instance>
-            <shape type="sdf"/>
+            <shape type="terrain"/>
         </instance>
     </scene>
-    <image id="./features/sdf/two_spheres"/>
-    <sampler type="independent" count="16"/>
+    <image id="./features/sdf/terrain"/>
+    <sampler type="independent" count="1"/>
 </integrator>
 
