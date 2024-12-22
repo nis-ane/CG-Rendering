@@ -6,6 +6,7 @@
 
             <string name="fovAxis" value="x"/>
             <float name="fov" value="70"/>
+            <!-- You can vary focal_length and fstop to change the aperture and the focal distance to select object of focus -->
             <float name="focal_length" value="3"/>
             <float name="fstop" value="32"/>
 
@@ -15,7 +16,7 @@
         </camera>
 
         <instance>
-            <shape type="mesh" filename="./tests/meshes/bunny.ply"/>
+            <shape type="mesh" filename="./../../tests/meshes/bunny.ply"/>
 
             <transform>
                 <rotate axis="1,0,0" angle="90"/>
@@ -26,7 +27,7 @@
         </instance>
 
         <instance>
-            <shape type="mesh" filename="./tests/meshes/bunny.ply"/>
+            <shape type="mesh" filename="./../../tests/meshes/bunny.ply"/>
 
             <transform>
                 <rotate axis="1,0,0" angle="90"/>
@@ -38,7 +39,7 @@
         </instance>
 
         <instance>
-            <shape type="mesh" filename="./tests/meshes/bunny.ply"/>
+            <shape type="mesh" filename="./../../tests/meshes/bunny.ply"/>
 
             <transform>
                 <rotate axis="1,0,0" angle="90"/>
@@ -49,7 +50,7 @@
         </instance>
         
     </scene>
-    <image id="./features/thinlens/focal_length_3_aperture_f32"/>
+    <image id="focal_length_3_aperture_f32"/>
     <sampler type="independent" count="16"/>
 </integrator>
 
