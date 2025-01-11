@@ -10,6 +10,7 @@ void Instance::transformFrame(SurfaceEvent &surf, const Vector &wo) const {
     surf.shadingNormal = m_transform->applyNormal(surf.shadingNormal).normalized();
     surf.geometryNormal = m_transform->applyNormal(surf.geometryNormal).normalized();
     surf.tangent = m_transform->applyNormal(surf.tangent).normalized();
+    surf.shadingFrame().validate();
 }
 
 inline void validateIntersection(const Intersection &its) {
@@ -99,7 +100,9 @@ bool Instance::intersect(const Ray &worldRay, Intersection &its,
         // The direction that hit intersection object is set in scene.cpp line 115 so no need to set it 
         if(m_normal){
             Color normal_texture =  m_normal->evaluate(its.uv);
-            its.shadingNormal = Vector(normal_texture.r(), normal_texture.g(), normal_texture.b());
+            Vector color_normal = Vector(normal_texture.r(), normal_texture.g(), normal_texture.b());
+            color_normal = (color_normal * 2.0f)- Vector(1);
+            its.shadingNormal = its.shadingFrame().toWorld(color_normal.normalized()).normalized();
         }
         transformFrame(its, -localRay.direction);
 
