@@ -111,7 +111,8 @@ protected:
 
         its.geometryNormal = N.normalized();
         its.shadingNormal = normal.normalized();
-        its.tangent = E1.normalized();
+        // its.tangent = E1.normalized();
+        its.tangent = (std::fabs(its.shadingNormal.x()) < 0.99) ? Vector(1, 0, 0) : Vector(0, 1, 0);
         return true;
     }
 
