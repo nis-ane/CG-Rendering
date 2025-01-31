@@ -24,6 +24,7 @@ public:
         fovAxis = properties.get<std::string>("fovAxis");
         const float fov = properties.get<float>("fov");
         focal_distance = properties.get<float>("focalDistance");
+        const float sensor_size = properties.get<float>("sensorSize", 2);
         const float fstop = properties.get<float>("fstop");
 
         //Compute aspect ratio
@@ -31,8 +32,8 @@ public:
           
         // Compute inverse tan of Half FOV. The angle must be converted to radian
         tanHFov = std::tan((fov / 2) * (M_PI / 180.0f)); 
-
-        focal_length = 1/ tanHFov; 
+        
+        focal_length = sensor_size/(2*tanHFov);
         // Aperture radius is defined in terms of fstop values and focal length
         aperture_radius = (focal_length/fstop)/2;
     }
