@@ -41,6 +41,26 @@ struct DirectLightSample {
     explicit operator bool() const { return !isInvalid(); }
 };
 
+/// @brief The result of sampling a ray from Light.
+struct EmitLightSample {
+    /// @brief The direction vector, pointing away from the light source.
+    Ray ray;
+    /// @brief The weight of the sample.
+    Color weight;
+
+    static EmitLightSample invalid() {
+        return {
+            .ray     = Ray(),
+            .weight = Color(),
+        };
+    }
+
+    bool isInvalid() const {
+        return weight == Color(0);
+    }
+    explicit operator bool() const { return !isInvalid(); }
+};
+
 /**
  * @brief A light source that can be sampled for direct connections.
  * Some light sources can also be intersected by rays (e.g., area lights or the
@@ -80,6 +100,9 @@ public:
     virtual DirectLightSample sampleDirect(const Point &origin,
                                            Sampler &rng) const = 0;
 
+    virtual EmitLightSample samplePhoton(const Scene &m_scene, Sampler &rng) const = 0;
+
+
     /// @brief Returns whether this light source can be hit by rays (i.e., has
     /// an area that has been placed within the scene).
     virtual bool canBeIntersected() const { return false; }
@@ -107,6 +130,11 @@ public:
     DirectLightSample sampleDirect(const Point &origin,
                                    Sampler &rng) const override {
         return DirectLightSample::invalid();
+    }
+
+    EmitLightSample samplePhoton(const Scene &m_scene,
+                                   Sampler &rng) const override {
+        return EmitLightSample::invalid();
     }
 
     bool canBeIntersected() const override { return true; }
