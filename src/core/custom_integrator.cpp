@@ -85,7 +85,9 @@ void CustomIntegrator::execute() {
                     else{
                         ior =1;
                     }
-                    
+                    // Photon power is supposed to computed as
+                    // Power = Li * (eta_i/eta_e)^2 / nPhoton
+                    // Power = Li / (nPhoton * ior^2) // This is for water surface bounce
                     Color photonPower = photonSample.weight/(nPhotons *sqr(ior));
                     Photon photon = Photon(photonHit.position, photonPower, -photonRay.direction);
                     if(prevHit == BsdfType::Specular && photonHit.getBsdfType() == BsdfType::Diffuse){
@@ -106,52 +108,9 @@ void CustomIntegrator::execute() {
             }
         }
     }
+    // Build caustic Map
     causticsMap.build();
-
-    //***************** *//
-    //Test
-    // PhotonMap causticMap;
-    // std::vector<Point> points = {
-    //     Point(-14, 6, 1),
-    //     Point(-12, 2, 1),
-    //     Point(-11, -7, 1),
-    //     Point(-10, 3, 1),
-    //     Point(-8, 5, 1),
-    //     Point(-6, -6, 1),
-    //     Point(-2, 4, 1),
-    //     Point(0, -2, 1),
-    //     Point(1, 8, 1),
-    //     Point(2, 2, 1),
-    //     Point(5, 7, 1),
-    //     Point(6, -5, 1),
-    //     Point(10, 3, 1),
-    //     Point(12, 5, 1),
-    //     Point(15, -4, 1)
-    // };
-    // for(int i=0; i<int(points.size()); i++){
-    //     Photon photon = Photon(points[i], Color(0), Vector(1,1,1));
-    //     causticMap.addPhoton(photon);
-    // } 
-
-    // std::cout<<"Number of caustic is"<<causticMap.getNPhotons()<<std::endl;
-    // causticMap.check();
-    // causticMap.build();
-    std::cout<<"Number of caustic is"<<causticsMap.getNPhotons()<<std::endl;
-    // causticMap.check();
-    // NearestPhotons np(Point(-8,2,1), 4);
-    // np.root_dist = (float*) alloca(sizeof(float)*(causticMap.getNPhotons()+1));
-    // float max_dist = 10;
-    // np.root_dist[0] = sqr(max_dist);
-    // np.index = (const Photon**)alloca(sizeof(Photon*)*(causticMap.getNPhotons()+1));
-    // causticMap.locate_photons(&np,1);
-    // for(int i=1; i<=4; i++){
-    //     std::cout<<np.index[i]->position<<std::endl;
-    // }
-    // std::cout<<sqrt(np.root_dist[0])<<std::endl;
-
-    
-    
-
+        
     //********************//
 
     // Render Pass
@@ -186,85 +145,3 @@ void CustomIntegrator::execute() {
 }
 
 } // namespace lightwave
-
-
-
-
-/*
-// 1. Initialize photon maps
-PhotonMap causticsMap; // Store caustics photons
-PhotonMap globalMap;   // Store global illumination photons
-PhotonMap volumeMap;   // Store photons in participating media
-
-// 2. Emit photons from light sources
-const int totalPhotons = 100000; // Total number of photons to trace
-for (int i = 0; i < totalPhotons; ++i) {
-    Ray photonRay = m_scene->samplePhotonRay(*m_sampler); // Sample photon ray
-    float photonPower = 1.0f / totalPhotons;              // Normalize power
-
-    for (int bounce = 0; bounce < maxPhotonBounces; ++bounce) {
-        // Intersect photon ray with the scene
-        SurfaceInteraction hit;
-        if (!m_scene->intersect(photonRay, hit)) break;
-
-        // Check if this hit contributes to caustics
-        if (hit.isSpecular() && hit.isCausticsRegion()) {
-            causticsMap.store(photonRay.origin, photonRay.direction, photonPower);
-        }
-
-        // Update photon ray for next bounce
-        BSDF bsdf = hit.bsdf();
-        Vector3f newDirection = bsdf.sampleDirection(photonRay.direction, *m_sampler);
-        photonRay = Ray(hit.point, newDirection);
-    }
-}
-
-*/
-
-/*
-// Render pass: Add caustics contributions
-for_each_parallel(BlockSpiral(resolution, Vector2i(64)), [&](auto block) {
-    auto sampler = m_sampler->clone();
-    for (auto pixel : block) {
-        Color sum;
-        for (int sample = 0; sample < m_sampler->samplesPerPixel(); sample++) {
-            sampler->seed(pixel, sample);
-
-            // Sample a ray from the camera
-            auto cameraSample = m_scene->camera()->sample(pixel, *sampler);
-            Color radiance = cameraSample.weight * Li(cameraSample.ray, *sampler);
-
-            // Add caustics contribution
-            SurfaceInteraction hit;
-            if (m_scene->intersect(cameraSample.ray, hit)) {
-                const auto& nearbyPhotons = causticsMap.query(hit.point, radius);
-                Color causticsContribution = computePhotonContribution(nearbyPhotons, hit);
-                radiance += causticsContribution;
-            }
-
-            sum += radiance;
-        }
-        m_image->get(pixel) = norm * sum;
-    }
-    progress += block.diagonal().product();
-    stream.updateBlock(block);
-});
-*/
-
-
-/*
-std::vector<Photon> PhotonMap::query(const Vector3f& position, float radius) const {
-    // Use KD-tree or hash grid to find photons within the radius
-}
-*/
-
-/*
-Color computePhotonContribution(const std::vector<Photon>& photons, const SurfaceInteraction& hit) {
-    Color contribution = Color(0.0f);
-    for (const auto& photon : photons) {
-        float weight = kernelFunction((hit.point - photon.position).length());
-        contribution += photon.power * weight;
-    }
-    return contribution;
-}
-*/

@@ -52,11 +52,12 @@ private:
         if (its){
             // This is Le(x, wo). Gives the contribution if intersecting point x has any emission 
             finalColor += its.evaluateEmission().value;
+
+            // If the intersected object is diffuse add the caustic contributions
             if(its.getBsdfType() == BsdfType::Diffuse){
                 finalColor += caustic_estimate(its, casuticMap);
             }
             
-
             // For last bounce we dont add direct light contribution to avoid double counting 
             if(depth<max_Depth-1){
                 // Sample the light from the light source
