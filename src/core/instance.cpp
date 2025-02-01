@@ -102,7 +102,8 @@ bool Instance::intersect(const Ray &worldRay, Intersection &its,
             Color normal_texture =  m_normal->evaluate(its.uv);
             Vector color_normal = Vector(normal_texture.r(), normal_texture.g(), normal_texture.b());
             color_normal = (color_normal * 2.0f)- Vector(1);
-            its.shadingNormal = its.shadingFrame().toWorld(color_normal.normalized()).normalized();
+            Frame shadingFrame = its.shadingFrame();
+            its.shadingNormal = shadingFrame.toWorld(color_normal.normalized()).normalized();
         }
         transformFrame(its, -localRay.direction);
 

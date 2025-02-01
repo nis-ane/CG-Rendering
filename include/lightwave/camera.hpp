@@ -10,6 +10,7 @@
 #include <lightwave/math.hpp>
 #include <lightwave/properties.hpp>
 #include <lightwave/transform.hpp>
+#include <lightwave/medium.hpp>
 
 namespace lightwave {
 
@@ -32,16 +33,20 @@ protected:
     /// @brief The transform that leads from local coordinates to world space
     /// coordinates.
     ref<Transform> m_transform;
+    ref<Medium> m_medium;
 
 public:
     Camera(const Properties &properties) {
         m_resolution.x() = properties.get<int>("width");
         m_resolution.y() = properties.get<int>("height");
         m_transform      = properties.getChild<Transform>();
+        m_medium         = properties.getOptionalChild<Medium>();
     }
 
     /// @brief Returns the resolution of the image that is being rendered.
     const Vector2i &resolution() const { return m_resolution; }
+
+    Medium *medium() const { return m_medium.get(); }
 
     /**
      * @brief Helper function to sample the camera model for a given pixel.

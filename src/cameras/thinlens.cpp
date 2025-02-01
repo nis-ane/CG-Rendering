@@ -16,23 +16,26 @@ class Thinlens : public Camera {
     float aspect_ratio;
     float tanHFov;
     float aperture_radius;
+    float focal_distance;
     float focal_length;
     std::string fovAxis;
 public:
     Thinlens(const Properties &properties) : Camera(properties) {
         fovAxis = properties.get<std::string>("fovAxis");
         const float fov = properties.get<float>("fov");
-        focal_length = properties.get<float>("focal_length");
+        focal_distance = properties.get<float>("focalDistance");
+        const float sensor_size = properties.get<float>("sensorSize", 2);
         const float fstop = properties.get<float>("fstop");
-
-        // Aperture is defined in terms of focal length using fstop values
-        aperture_radius = (focal_length/fstop)/2;
 
         //Compute aspect ratio
         aspect_ratio = float(m_resolution.x())/float(m_resolution.y());  
           
         // Compute inverse tan of Half FOV. The angle must be converted to radian
         tanHFov = std::tan((fov / 2) * (M_PI / 180.0f)); 
+        
+        focal_length = sensor_size/(2*tanHFov);
+        // Aperture radius is defined in terms of fstop values and focal length
+        aperture_radius = (focal_length/fstop)/2;
     }
 
     CameraSample sample(const Point2 &normalized, Sampler &rng) const override {
@@ -57,7 +60,7 @@ public:
 
         // Compute the t parameter for focal plane where the primary and secondary rays intersect 
         // Get the point of convergence
-        float ft = focal_length / direction.z();
+        float ft = focal_distance / direction.z();
         auto ray = Ray(origin, direction.normalized());
         Point convergence = ray(ft);
 

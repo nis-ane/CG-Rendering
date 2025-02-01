@@ -29,27 +29,22 @@ public:
     BsdfSample sample(const Point2 &uv, const Vector &wo,
                       Sampler &rng) const override {
         
-        if(wo.z()<=0){
-            return BsdfSample::invalid();
-        }
+ 
         // Get the sample direction sampled in cosine hemisphere
         Vector samplesDir = squareToCosineHemisphere(rng.next2D());
 
-        if (samplesDir.z() <= 0.0f) {
-            return BsdfSample::invalid();
+        // Square to Cosime hemisphere return only on positive hemisphere.
+        // So if ray hits behind of surface we flip sample direction
+        if(wo.z()<= 0){
+            samplesDir = -samplesDir;
         }
-        // Get its probability density in sampled direction
-        float pdf = cosineHemispherePdf(samplesDir);
-        // In case pdf is 0 we have invalid Bsdf Sample
-        if(pdf == 0){
-            return BsdfSample::invalid();
-        }
-        // Evaluate the weigth
+
+        // Evaluate the weight
         // Weight = cos(theta) * B(wi, wo)/pdf
         // For Diffuse surface B(wi, wo) = albedo/pi
-        Color bsdfValue = m_albedo->evaluate(uv) * InvPi;
-        float cosTheta = Frame::absCosTheta(samplesDir);
-        Color weight = bsdfValue * cosTheta/(pdf);
+        // pdf = 1/pi * cos(theta) equivalent so weight is just albedo
+        Color bsdfValue = m_albedo->evaluate(uv);
+        Color weight = bsdfValue;
 
         // return te sample
         return BsdfSample{
@@ -57,6 +52,10 @@ public:
             .weight = weight
         };
 
+    }
+
+    BsdfType materialType() const override{
+        return BsdfType::Diffuse;
     }
 
     std::string toString() const override {

@@ -35,6 +35,11 @@ public:
                                  .distance = d};
     }
 
+
+    EmitLightSample samplePhoton(const Scene &m_scene, Sampler &rng) const override{
+        NOT_IMPLEMENTED
+    }
+
     bool canBeIntersected() const override { return false; }
 
     std::string toString() const override {

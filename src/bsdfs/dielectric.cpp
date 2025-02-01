@@ -63,6 +63,10 @@ public:
         };
     }
 
+    BsdfType materialType() const override{
+        return BsdfType::Specular;
+    }
+
     std::string toString() const override {
         return tfm::format(
             "Dielectric[\n"

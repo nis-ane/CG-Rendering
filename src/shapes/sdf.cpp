@@ -134,6 +134,7 @@ class SDF : public Shape {
         surf.shadingNormal  = calcNormal(position);
         surf.geometryNormal = calcNormal(position);
 
+        surf.tangent = (std::fabs(surf.shadingNormal.x()) < 0.99) ? Vector(1, 0, 0) : Vector(0, 1, 0);
         // Set to 0 for now
         surf.pdf = 0;
     }
@@ -147,7 +148,7 @@ public:
     float scene(Point p) const {
         // Create Vertical Capsule
         Point capsuleOrigin = Point(0,0,0);
-        float capsuleHeight = 3.0f;
+        float capsuleHeight = 4.0f;
         float capsuleRadius = 1.5f;
 
         float fCapsule =  sdVerticalCapsule(Vector(p - capsuleOrigin),capsuleHeight,capsuleRadius);
@@ -181,17 +182,23 @@ public:
         float fCappedConeouter = sdCappedCone(Vector(pW2Cone),coneHeight, conebottomRadius, conetopRadius);
         float fCappedConeinner = sdCappedCone(Vector(pW2Cone),coneHeight, conebottomRadius-coneHollowThickness, conetopRadius-coneHollowThickness);
         
+        // Subtract box from cone to get half cone
         Point boxCenter = Point(-1.6f,0,0);
         Vector boxHalfDim = Vector(1.5f,3.0f,3.2f);
         float fbox = sdBox(Vector(pW2Cone-boxCenter), boxHalfDim);
         float fHalfCone = opSmoothSubtraction(fbox, fCappedConeouter, 0.5f);
 
+        // Combine Half cone and previous shape
         f = opSmoothUnion(fHalfCone, f, 0.2f);
+
+        // Subtract inner cone to get groove structure
         f = opSmoothSubtraction(fCappedConeinner, f, 0.3f);
 
+        // Finally combine the base
         Point cutSphereCenter = Point(0,-2.6f,0);
         float fbase = sdCutSphere(Vector(p-cutSphereCenter), 3.0f, 0.0f);
 
+        // Return the signed distance function of whole shape
         return opSmoothUnion(f, fbase, 0.3f);
     }
 
@@ -199,7 +206,7 @@ public:
     // We use central difference method to compute the gradient
     Vector calcNormal(Point p) const 
     {
-        const float step = 0.0001; 
+        const float step = 1e-4; 
         return Vector(scene(p+Vector(step, 0, 0)) - scene(p-Vector(step, 0, 0)),
                     scene(p+Vector(0, step, 0)) - scene(p-Vector(0, step, 0)),
                     scene(p+Vector(0, 0, step)) - scene(p-Vector(0, 0, step))).normalized();
@@ -207,7 +214,7 @@ public:
 
     float rayMarch(const Ray &ray) const{
         // We consider intersection if the minimum distance of sdf with ray is less than 0.001
-        float min_distance = 0.001;
+        float min_distance = 1e-6;
         // We march for certain steps only if we dont find intersection we return false
         int max_steps = 100;
 
@@ -262,15 +269,12 @@ public:
     }
 
     Bounds getBoundingBox() const override {
-        NOT_IMPLEMENTED
-        // The sphere has radius 1 hence its diameter spans [-1, +1]
-        // return Bounds(Point{ -1, -1, -1 }, Point{ +1, +1, +1 }); 
+        // The bounds are defined on basis of the shape that has been created
+        return Bounds(Point{ -3, -2.6, -3 }, Point{ +4.5, +5.5, +3 }); 
     }
 
     Point getCentroid() const override {
-        NOT_IMPLEMENTED
-        // The sphere has the centroid at (0,0,0)
-        // return Point(0.0f, 0.0f, 0.0f);
+        return Point(0.0f, 0.0f, 0.0f);
     }
 
     AreaSample sampleArea(Sampler &rng) const override {

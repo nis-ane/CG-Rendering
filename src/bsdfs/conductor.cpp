@@ -34,6 +34,10 @@ public:
         };
     }
 
+    BsdfType materialType() const override{
+        return BsdfType::Specular;
+    }
+
     std::string toString() const override {
         return tfm::format("Conductor[\n"
                            "  reflectance = %s\n"

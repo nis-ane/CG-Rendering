@@ -140,6 +140,8 @@ class Principled : public Bsdf {
     ref<Texture> m_metallic;
     ref<Texture> m_specular;
 
+    mutable bool isDiffuse = false;
+
     struct Combination {
         float diffuseSelectionProb;
         DiffuseLobe diffuse;
@@ -207,18 +209,30 @@ public:
         BsdfSample combination_sample;
         // If importance sampling is less than reflectance factor we reflect else transmit
         if(importance_sample < combination.diffuseSelectionProb){
+            isDiffuse = true;
             BsdfSample diffuse_sample = combination.diffuse.sample(wo, rng);
             diffuse_sample.weight /= combination.diffuseSelectionProb;
             // combination_sample = combination.diffuse.sample(wo, rng);
             return diffuse_sample;
         }
         else{
+            isDiffuse = false;
             BsdfSample mettalic_sample = combination.metallic.sample(wo, rng);
             mettalic_sample.weight /= (1-combination.diffuseSelectionProb);
             // combination_sample = combination.metallic.sample(wo, rng);
             return mettalic_sample;
         }
         // return combination_sample;
+    }
+
+    BsdfType materialType() const override{
+        // return BsdfType::Diffuse;
+        if(isDiffuse){
+            return BsdfType::Diffuse;
+        }
+        else{
+            return BsdfType::Specular;
+        }    
     }
 
     std::string toString() const override {

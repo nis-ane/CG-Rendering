@@ -778,10 +778,15 @@ struct Ray {
     /// @brief The number of bounces encountered by the ray, for use in
     /// integrators.
     int depth = 0;
+    bool inMedium = false;
+    const Medium *medium = nullptr;
 
     Ray() {}
-    Ray(Point origin, Vector direction, int depth = 0)
-        : origin(origin), direction(direction), depth(depth) {}
+    Ray(Point origin, Vector direction, int depth = 0, bool inMedium= false)
+        : origin(origin), direction(direction), depth(depth), inMedium(inMedium) {}
+    
+    Ray(Point origin, Vector direction, bool inMedium)
+        : origin(origin), direction(direction), inMedium(inMedium) {}
 
     /// @brief Computes a point on the ray for a given distance @c t .
     Point operator()(float t) const { return origin + t * direction; }
@@ -964,6 +969,7 @@ struct Intersection : public SurfaceEvent {
      * and the scene has defined one.
      */
     BackgroundLight *background = nullptr;
+    Medium *vaccum = nullptr;
 
     /// @brief Statistics recorded while traversing acceleration structures.
     struct {
@@ -988,6 +994,10 @@ struct Intersection : public SurfaceEvent {
     /// @brief Samples the Bsdf of the underlying surface.
     BsdfSample sampleBsdf(Sampler &rng) const;
     BsdfEval evaluateBsdf(const Vector &wi) const;
+    BsdfType getBsdfType() const;
+    float getIOR()const;
+    bool isMediumTransition() const;
+    Medium *getMedium() const;
 
     Light *light() const;
 };

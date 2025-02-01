@@ -1,23 +1,36 @@
-<integrator type="aov" variable="normals">
+<!-- <integrator type="aov" variable="normals"> -->
+<integrator type="pathtracer" depth="4">
     <scene>
         <camera type="perspective" id="camera">
             <integer name="width" value="512"/>
             <integer name="height" value="512"/>
 
+            <float name="fov" value="58.716"/>
             <string name="fovAxis" value="x"/>
-            <float name="fov" value="90"/>
             <transform>
-                <lookat origin="0,-50,-20" target="0,0,0" up="1,0,1"/>
-                <!-- <lookat origin="0,13,0" target="0,1,1" up="0,0,1"/> -->
-                <!-- <lookat origin="13,5,0" target="0,0,0" up="0,-1,0"/> -->
+             <lookat origin="-2,5,10" target ="0,0,0" up ="0,-1,0"/>
             </transform>
         </camera>
-
+        <light type="directional" direction="0,0.2,1" intensity="10,10,10"/>
+        <light type="envmap">
+            <texture type="constant" value="0.050876,0.050876,0.050876"/>
+            <transform>
+            <matrix value="1,0,0,0,  0,0,1,0,  0,-1,0,0,  0,0,0,1"/>
+            </transform>
+        </light>
         <instance>
-            <shape type="terrain"/>
+            <shape type="sdf"/>
+            <bsdf type="diffuse">
+            <texture name="albedo" type="constant" value="0.5,0.5,0.5"/>
+            </bsdf>
+            <transform>
+                <scale value="0.8"/>
+                <rotate axis="0,1,0" angle="-45"/>
+                <translate x ="-1"/>
+            </transform>
         </instance>
     </scene>
-    <image id="./features/sdf/terrain"/>
-    <sampler type="independent" count="1"/>
+    <image id="idol"/>
+    <sampler type="independent" count="128"/>
 </integrator>
 

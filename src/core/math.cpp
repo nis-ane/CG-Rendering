@@ -199,6 +199,25 @@ BsdfEval Intersection::evaluateBsdf(const Vector &wi) const {
         uv, shadingFrame().toLocal(wo), shadingFrame().toLocal(wi));
 }
 
+bool Intersection::isMediumTransition() const{
+    if (!instance || !instance->medium())
+        return false;
+    else    
+        return true;
+}
+
+BsdfType Intersection::getBsdfType() const{
+    if (!instance || !instance->bsdf())
+        return BsdfType::Invalid;
+    return instance->bsdf()->materialType();
+}
+
+Medium *Intersection::getMedium() const {
+    if (!instance || !instance->medium())
+        return vaccum;
+    return instance->medium();
+}
+
 Light *Intersection::light() const {
     if (!instance)
         return background;
