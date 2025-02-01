@@ -104,6 +104,7 @@ class Properties;
 class Group;
 class Scene;
 class Shape;
+class Medium;
 class Camera;
 class Entity;
 class Sampler;
@@ -118,10 +119,14 @@ struct BsdfEval;
 class Emission;
 struct EmissionSample;
 struct EmissionEval;
+struct CausticEval;
 class Light;
 struct DirectLightSample;
+struct EmitLightSample;
 struct DirectLightEval;
 class BackgroundLight;
+enum class BsdfType;
+
 
 /// @brief The base class used by all objects in lightwave.
 class Object {

@@ -14,6 +14,7 @@
 #include <lightwave/properties.hpp>
 #include <lightwave/shape.hpp>
 #include <lightwave/texture.hpp>
+#include <lightwave/medium.hpp>
 #include <lightwave/transform.hpp>
 
 namespace lightwave {

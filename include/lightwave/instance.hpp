@@ -41,9 +41,12 @@ class Instance : public Shape {
     ref<Transform> m_transform;
     /// @brief The image containing normal map for the instance
     ref<Texture> m_normal;
+    /// @brief The volume medium contained inside the instance
+    ref<Medium> m_medium;
     /// @brief Tracks whether this instance has been added to the scene, i.e.,
     /// could be hit by ray tracing.
     bool m_visible;
+    bool m_flip_tangent;
 
     /// @brief Transforms the frame from object coordinates to world
     /// coordinates.
@@ -56,6 +59,7 @@ public:
         m_emission  = properties.getOptionalChild<Emission>();
         m_transform = properties.getOptionalChild<Transform>();
         m_normal = properties.getOptional<Texture>("normal");
+        m_medium = properties.getOptionalChild<Medium>();
         m_visible = false;
     }
 
@@ -64,6 +68,9 @@ public:
     /// @brief Returns the material that the shape should be rendered with (can
     /// be null for non-reflecting objects).
     Bsdf *bsdf() const { return m_bsdf.get(); }
+    /// @brief Returns the medium that the shape encloses (can
+    /// be null for vaccum or opaque).
+    Medium *medium() const { return m_medium.get(); }
     /// @brief Returns the distribution of light the shape should emit (can be
     /// null for non-emissive objects).
     Emission *emission() const { return m_emission.get(); }
