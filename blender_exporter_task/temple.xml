@@ -11,13 +11,12 @@
   <light type="directional" direction="0.041455,0.9525,0.30169" intensity="10,1.9804,1.8858"/>
   <instance>
     <bsdf type="principled">
-      <texture name="baseColor" type="image" filename="textures/tample_02.png"/>
+      <texture name="baseColor" type="image" filename="./../rendering_competition/textures/tample_02.png"/>
       <texture name="roughness" type="constant" value="0.50682"/>
       <texture name="metallic" type="constant" value="0.73864"/>
       <texture name="specular" type="constant" value="0.5"/>
     </bsdf>
-    <texture name="normal" type="constant" value="0.5,0.5,1"/>
-    <shape type="mesh" filename="meshes/Plane.017.ply"/>
+    <shape type="mesh" filename="./../rendering_competition/meshes/Plane.017.ply"/>
     <transform>
       <matrix value="1,0,0,0,  0,-4.3711e-08,1,0,  0,-1,-4.3711e-08,0,  0,0,0,1"/>
     </transform>
@@ -31,6 +30,6 @@
 </scene>
 <integrator type="pathtracer" depth="10">
   <ref id="scene"/>
-  <image id="temple"/>
+  <image id="test"/>
   <sampler type="independent" count="64"/>
 </integrator>
