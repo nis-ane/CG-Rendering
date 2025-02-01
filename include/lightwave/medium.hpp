@@ -53,6 +53,7 @@ public:
      */
     PhaseFunction *phase() const { return m_phase.get();}
 
+    virtual float getStepSize()const {return 0;}
     virtual float get_sigma()const {return 0;}
     virtual float getScatteringfactor() const {return 0;}
     virtual float transmittance(const Vector& p1, const Vector& p2,

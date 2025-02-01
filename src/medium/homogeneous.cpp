@@ -7,6 +7,7 @@ class HomogeneousMedium : public Medium {
     float sigma_a;
     float sigma_s;
     float sigma_t;
+    float step_size;
     float g;
 
 public:
@@ -14,18 +15,20 @@ public:
         sigma_a = properties.get<float>("absorption");
         sigma_s = properties.get<float>("scattering");
         sigma_t = sigma_a + sigma_s;
+        step_size = properties.get<float>("step_size", 5);
         g = properties.get<float>("asymmetry");
         m_phase = ref<PhaseFunction>(new HenyeyGreenstein(g));
     }
-    // bool sampleMedium(const Ray& ray, float distToSurface,
-    //                 Sampler& rng, Vector& pos, Vector& dir,
-    //                 Vector& throughput) const override{
-    //     NOT_IMPLEMENTED
-    //     }
+
+
+    float getStepSize()const override{
+        return step_size;
+    }
 
     float get_sigma() const override {
          return sigma_a; 
          }
+
     float getScatteringfactor()const override{
         return sigma_s;
     }

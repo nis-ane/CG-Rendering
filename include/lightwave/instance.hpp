@@ -46,7 +46,6 @@ class Instance : public Shape {
     /// @brief Tracks whether this instance has been added to the scene, i.e.,
     /// could be hit by ray tracing.
     bool m_visible;
-    bool m_flip_tangent;
 
     /// @brief Transforms the frame from object coordinates to world
     /// coordinates.
