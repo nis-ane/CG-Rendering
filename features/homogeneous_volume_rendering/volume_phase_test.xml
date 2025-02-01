@@ -1,0 +1,81 @@
+<scene id="scene">
+  <camera type="perspective">
+    <integer name="width" value="400"/>
+    <integer name="height" value="300"/>
+    <float name="fov" value="39.598"/>
+    <string name="fovAxis" value="x"/>
+    <transform>
+      <translate z = "-20"/>
+      <translate y = "-2"/>
+    </transform>
+  </camera>
+  <instance>
+    <shape type="sphere"/>
+    <medium type="homogeneous">
+      <!-- Change value of asymmetry(g) to see its effect -->
+      <!-- Here the lighting is front lighting  -->
+      <!-- For isotropic g=0 -->
+      <!-- For back scattering g=negative -->
+      <!-- For forward scarreting g=positive -->
+      <float name="absorption" value="0.1"/>
+      <float name="scattering" value="0.3"/>
+      <float name="asymmetry" value="0"/>
+      <float name="step_size" value="0.5"/>
+    </medium>
+    <bsdf type="dielectric">
+      <texture name="ior" type="constant" value="1"/>
+      <texture name="reflectance" type="constant" value="0,0,0"/>
+      <texture name="transmittance" type="constant" value="1,1,1"/>
+    </bsdf>
+    <transform>
+      <matrix value="4,0,0,0,  0,4,0,-3,  0,0,4,0,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.8008,0.15828,0.066873"/>
+      <texture name="roughness" type="constant" value="0.41591"/>
+      <texture name="metallic" type="constant" value="0.25"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+   <shape type="sphere"/>
+    <transform>
+      <matrix value="1,0,0,0,  0,1,0,-3,  0,0,1,0,  0,0,0,1"/>
+    </transform>
+  </instance>
+   <instance id="floor">
+    <shape type="rectangle"/>
+    <bsdf type="diffuse">
+      <texture name="albedo" type="constant" value="0.1,0.3,0.7"/>
+    </bsdf>
+    <transform>
+        <scale value = "20"/>
+        <rotate axis="1,0,0" angle="90"/>
+        <translate y="1"/>
+        
+    </transform>
+  </instance>
+   <instance id="back">
+    <shape type="rectangle"/>
+    <bsdf type="diffuse">
+      <texture name="albedo" type="constant" value="0,1,0"/>
+    </bsdf>
+    <transform>
+        <scale value = "10"/>
+        <scale z="-1"/>
+        <translate z="10"/>
+    </transform>
+  </instance>
+  <!-- The light is coming from behind -->
+  <light type="directional" direction="0,-0.4,1" intensity="0.8,0.8,0.8"/>
+  <light type="envmap" weight="0">
+      <texture type="constant" value="0.015,0.09,0.3"/>
+  </light>
+</scene>
+
+<integrator type="volume" depth="5">
+  <ref id="scene"/>
+  <image id="volume_isotropic_scattering"/>
+  <sampler type="independent" count="64"/>
+</integrator>
+
