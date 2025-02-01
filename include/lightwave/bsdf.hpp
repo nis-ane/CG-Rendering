@@ -11,6 +11,14 @@
 
 namespace lightwave {
 
+enum class BsdfType {
+    Light,
+    Diffuse,
+    Specular,
+    Volume,
+    Invalid
+};
+
 /// @brief The result of sampling a material using @ref Bsdf::sample .
 struct BsdfSample {
     /// @brief The direction vector, pointing away from the surface.
@@ -81,6 +89,9 @@ public:
      */
     virtual BsdfSample sample(const Point2 &uv, const Vector &wo,
                               Sampler &rng) const = 0;
+    
+    virtual BsdfType materialType()const = 0;
+  
 };
 
 } // namespace lightwave
