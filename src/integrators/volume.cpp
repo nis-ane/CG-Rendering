@@ -95,7 +95,7 @@ private:
             BsdfSample indirectSample = its.sampleBsdf(rng);
             if (!indirectSample.isInvalid()) {
                 Ray sampledRay;
-                bool mediumChange;
+                bool mediumChange =its.isMediumTransition();
                 if(its.isMediumTransition()){
                     if (indirectSample.wi.dot(-ray.direction)<0){
                         mediumChange = true;

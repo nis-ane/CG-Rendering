@@ -75,12 +75,14 @@ file(GLOB_RECURSE SOURCE_FILES CONFIGURE_DEPENDS
     "src/**/*.hpp"
     "unittests/**/*.cpp"
     "include/*.hpp"
+    "oidn-2.3.2.arm64.macos/include/*.hpp"
 )
 
 # ######################
 set(MY_TARGET_NAME DeepDive) # Change `unnamed` to your favorite executable name
 # ######################
 
+set(OpenImageDenoise_DIR "/Users/nischalmaharjan/Documents/Saarland University/Winter_Semester_2024/Computer Graphics/Assignments/eevee/oidn-2.3.2.arm64.macos/lib/cmake/OpenImageDenoise-2.3.2")
 find_package(OpenImageDenoise)
 
 add_executable(${MY_TARGET_NAME} ${SOURCE_FILES})
