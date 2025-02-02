@@ -1,0 +1,881 @@
+<scene id="scene">
+  <camera type="thinlens">
+    <integer name="width" value="2160"/>
+    <integer name="height" value="1080"/>
+    <float name="fov" value="73.74"/>
+    <string name="fovAxis" value="x"/>
+    <float name="focalDistance" value="70"/>
+    <float name="fstop" value="32"/>
+    <float name="sensorSize" value = "36"/>
+    <medium type="homogeneous">
+      <float name="absorption" value="0.01"/>
+      <float name="scattering" value="0.005"/>
+      <float name="asymmetry" value="0.8"/>
+      <float name="step_size" value="1"/>
+    </medium>
+    <transform>
+      <matrix value="0.86943,0.020666,-0.49362,33.491,  0.49405,-0.036282,0.86868,-75.102,  4.2328e-05,-0.99913,-0.041754,11.523,  0,0,0,1"/>
+    </transform>
+  </camera>
+  <light type="directional" direction="0.4403,-0.26642,0.85741" intensity="40,40,40"/>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/tample_01.png"/>
+      <texture name="roughness" type="constant" value="0.30735"/>
+      <texture name="metallic" type="constant" value="0.24588"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/Cube.009.ply"/>
+    <transform>
+      <matrix value="3,0,0,22.319,  0,3,4.8876e-07,50,  0,-4.8876e-07,3,0,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/tample_03.png"/>
+      <texture name="roughness" type="constant" value="0.30735"/>
+      <texture name="metallic" type="constant" value="0.24588"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/Cube.357.ply"/>
+    <transform>
+      <matrix value="2,0,0,-65.248,  0,2,3.2584e-07,50,  0,-3.2584e-07,2,0,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/tample_02.png"/>
+      <texture name="roughness" type="constant" value="0.225"/>
+      <texture name="metallic" type="constant" value="0.20909"/>
+      <texture name="specular" type="constant" value="0.01"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/Plane.017.ply"/>
+    <transform>
+      <matrix value="2,0,0,0,  0,2,0,0,  0,0,2,0,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="ConcreteMossy1_001" type="principled">
+      <texture name="baseColor" type="constant" value="0.35235,0.10993,0"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" id="ConcreteMossy1_001.000" type="image" filename="textures/3td_BrickOldSharp_03_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_0_RuinArchOne200.001.ply"/>
+    <transform>
+      <matrix value="0.16408,0,0,-5.3955,  0,0.16408,0,-30.665,  0,0,0.16408,0.67159,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="Concrete1_001" type="principled">
+      <texture name="baseColor" type="image" filename="textures/3td_Concrete_mossy_01.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0.5"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/_m_1_RuinArchOne200.001.ply"/>
+    <transform>
+      <matrix value="0.16408,0,0,-5.3955,  0,0.16408,0,-30.665,  0,0,0.16408,0.67159,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="BrickOldSharp03_001" type="principled">
+      <texture name="baseColor" type="constant" value="0.25609,0.095863,0.024095"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" id="BrickOldSharp03_001.000" type="image" filename="textures/3td_BrickOldSharp_02_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_2_RuinArchOne200.001.ply"/>
+    <transform>
+      <matrix value="0.16408,0,0,-5.3955,  0,0.16408,0,-30.665,  0,0,0.16408,0.67159,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="ConcreteMossy1_001"/>
+    <ref name="normal" id="ConcreteMossy1_001.000"/>
+    <shape type="mesh" filename="meshes/_m_0_RuinArchOne100.001.ply"/>
+    <transform>
+      <matrix value="0.16408,0,0,-5.3955,  0,0.16408,0,-30.665,  0,0,0.16408,0.67159,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="BrickOldSharp03_001"/>
+    <ref name="normal" id="BrickOldSharp03_001.000"/>
+    <shape type="mesh" filename="meshes/_m_1_RuinArchOne100.001.ply"/>
+    <transform>
+      <matrix value="0.16408,0,0,-5.3955,  0,0.16408,0,-30.665,  0,0,0.16408,0.67159,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="Concrete1_001"/>
+    <shape type="mesh" filename="meshes/_m_2_RuinArchOne100.001.ply"/>
+    <transform>
+      <matrix value="0.16408,0,0,-5.3955,  0,0.16408,0,-30.665,  0,0,0.16408,0.67159,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="BrickOldSharp03_001"/>
+    <ref name="normal" id="BrickOldSharp03_001.000"/>
+    <shape type="mesh" filename="meshes/collision-1.003.ply"/>
+    <transform>
+      <matrix value="0.16408,0,0,0.090768,  0,1.2388e-08,-0.16408,-29.769,  0,0.16408,1.2388e-08,3.9685,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="ConcreteRuff01" type="principled">
+      <texture name="baseColor" type="constant" value="0.1844,0.044057,0.0021595"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0.12273"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" id="ConcreteRuff01.000" type="image" filename="textures/3td_ConcreteRough_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/RuinPillarOne200.ply"/>
+    <transform>
+      <matrix value="0.029282,0,0.16607,6.1489,  0,0.16863,0,-20.127,  -0.16607,0,0.029282,1.062,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="ConcreteRuff01"/>
+    <ref name="normal" id="ConcreteRuff01.000"/>
+    <shape type="mesh" filename="meshes/RuinPillarOne100.ply"/>
+    <transform>
+      <matrix value="0.029282,0,0.16607,6.1489,  0,0.16863,0,-20.127,  -0.16607,0,0.029282,1.062,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.18447,0.043735,0.0021247"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0.123"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <ref name="normal" id="ConcreteRuff01.000"/>
+    <shape type="mesh" filename="meshes/RuinPillarOne200.001.ply"/>
+    <transform>
+      <matrix value="0.16863,0,0,4.8465,  0,0.15846,0.057675,-24.711,  0,-0.057675,0.15846,0.3336,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.184,0.043657,0.002208"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0.123"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <ref name="normal" id="ConcreteRuff01.000"/>
+    <shape type="mesh" filename="meshes/RuinPillarOne200.002.ply"/>
+    <transform>
+      <matrix value="0.16863,0,0,-5.1535,  0,0.11924,-0.11924,-20.934,  0,0.11924,0.11924,-0.077755,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.184,0.043657,0.002208"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0.123"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <ref name="normal" id="ConcreteRuff01.000"/>
+    <shape type="mesh" filename="meshes/RuinPillarOne200.003.ply"/>
+    <transform>
+      <matrix value="0.16863,0,0,-5.1535,  0,0.16863,0,-25.127,  0,0,0.16863,0.362,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/tample_03.png"/>
+      <texture name="roughness" type="constant" value="0.30735"/>
+      <texture name="metallic" type="constant" value="0.24588"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/Cube.001.ply"/>
+    <transform>
+      <matrix value="2,0,0,-73.962,  0,2,3.2584e-07,6.5542,  0,-3.2584e-07,2,0,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+       <bsdf type="dielectric">
+      <texture name="ior" type="constant" value="1.33"/>
+      <texture name="reflectance" type="constant" value="1,0.8,0.7"/>
+      <texture name="transmittance" type="constant" value="0.32394,0.82654,1"/>
+    </bsdf>
+    <medium type="homogeneous">
+      <float name="absorption" value="0.01"/>
+      <float name="scattering" value="0.005"/>
+      <float name="asymmetry" value="0.8"/>
+      <float name="step_size" value="1"/>
+    </medium>
+    <shape type="mesh" filename="meshes/Mesh001.001.ply"/>
+    <transform>
+      <matrix value="1.1925e-07,7.5498e-07,-10,0,  -10,9.003e-15,-1.1925e-07,0,  0,10,7.5498e-07,-1,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.051268,0.55834,0.7991"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/Plane.ply"/>
+    <transform>
+      <matrix value="100,0,0,0,  0,-8.7423e-07,-1,98,  0,20,-4.3711e-08,20,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.051268,0.55834,0.7991"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/Plane.002.ply"/>
+    <transform>
+      <matrix value="-8.7423e-07,0,-1,98,  0,100,0,0,  20,0,-4.3711e-08,20,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.051268,0.55834,0.7991"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/Plane.003.ply"/>
+    <transform>
+      <matrix value="100,0,0,0,  0,-8.7423e-07,1,-98,  0,-20,-4.3711e-08,20,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.051268,0.55834,0.7991"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/Plane.004.ply"/>
+    <transform>
+      <matrix value="-8.7423e-07,0,1,-98,  0,100,0,0,  -20,0,-4.3711e-08,20,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/SfM05_02cc2.jpg"/>
+      <texture name="roughness" type="constant" value="0.9"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/SfM05_02b.ply"/>
+    <transform>
+      <matrix value="-0.4,2.969e-09,-2.6058e-08,0,  -3.4969e-08,-0.033961,0.29807,20,  0,0.29807,0.033961,-3.7,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/loggerhead_8bit_albedo2.png"/>
+      <texture name="roughness" type="constant" value="0.54927"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/_m_0_Plane.000.ply"/>
+    <transform>
+      <matrix value="-4.4808,-2.587,1.034e-16,0.80078,  2.587,-4.4808,1.7909e-16,-43.56,  0,2.068e-16,5.174,4.6761,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0,0,0"/>
+      <texture name="roughness" type="constant" value="0"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="constant" value="0.5,0.5,1"/>
+    <texture name="alpha" type="constant" value="0.31515"/>
+    <shape type="mesh" filename="meshes/_m_1_Plane.000.ply"/>
+    <transform>
+      <matrix value="-4.4808,-2.587,1.034e-16,0.80078,  2.587,-4.4808,1.7909e-16,-43.56,  0,2.068e-16,5.174,4.6761,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="M_coral" type="principled">
+      <texture name="baseColor" type="image" filename="textures/coralV1_diff.png"/>
+      <texture name="roughness" type="constant" value="0.55279"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/coral01.ply"/>
+    <transform>
+      <matrix value="47.733,1.3761,1.0389e-07,12.711,  0,3.6052e-06,-47.753,-56.647,  -1.3761,47.733,3.6037e-06,4.7474,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="M_coral_02" type="principled">
+      <texture name="baseColor" type="image" filename="textures/Big_coral_Diff.png"/>
+      <texture name="roughness" type="constant" value="0.55279"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/Coral01_low.ply"/>
+    <transform>
+      <matrix value="30.558,0,0,16.073,  0,2.3071e-06,-30.558,-57.071,  0,30.558,2.3071e-06,4.2671,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="M_coral_03" type="principled">
+      <texture name="baseColor" type="image" filename="textures/Big_coral_V2_Diff.png"/>
+      <texture name="roughness" type="constant" value="0.55279"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/Coral01_low1.ply"/>
+    <transform>
+      <matrix value="35.206,0,0,20.306,  0,2.658e-06,-35.206,-61.382,  0,35.206,2.658e-06,3.8068,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="M_coral_02"/>
+    <shape type="mesh" filename="meshes/Coral02_low.ply"/>
+    <transform>
+      <matrix value="40.868,0,0,10.411,  0,3.0855e-06,-40.868,-54.417,  0,40.868,3.0855e-06,6.3453,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="M_coral_03"/>
+    <shape type="mesh" filename="meshes/Coral02_low1.ply"/>
+    <transform>
+      <matrix value="40,0,0,8.4045,  0,3.02e-06,-40,-61.441,  0,40,3.02e-06,5.177,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="M_coral"/>
+    <shape type="mesh" filename="meshes/coral10.ply"/>
+    <transform>
+      <matrix value="64.122,0,0,-0.36513,  0,4.841e-06,-64.122,-55.879,  0,64.122,4.841e-06,5.8046,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="M_coral"/>
+    <shape type="mesh" filename="meshes/coral11.ply"/>
+    <transform>
+      <matrix value="17.532,9.4621,-1.0111,7.4647,  -0.83863,4.4788,-36.707,-56.366,  -3.4883,46.481,3.7429,6.9189,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="M_coral"/>
+    <shape type="mesh" filename="meshes/coral12.ply"/>
+    <transform>
+      <matrix value="80.853,0,0,0.28754,  0,6.1043e-06,-80.853,-61.362,  0,80.853,6.1043e-06,5.5652,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="M_coral"/>
+    <shape type="mesh" filename="meshes/coral14.ply"/>
+    <transform>
+      <matrix value="72.59,24.387,-2.6001,1.4473,  -6.4657,11.194,-75.522,-46.796,  -23.657,71.769,12.663,3.292,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="M_coral"/>
+    <shape type="mesh" filename="meshes/coral16.ply"/>
+    <transform>
+      <matrix value="45.085,0,0,7.7546,  0,3.4038e-06,-45.085,-53.184,  0,45.085,3.4038e-06,1.4716,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="M_coral"/>
+    <shape type="mesh" filename="meshes/coral17.ply"/>
+    <transform>
+      <matrix value="33.616,0,0,9.9992,  0,2.5379e-06,-33.616,-55.095,  0,33.616,2.5379e-06,1.5158,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="M_coral"/>
+    <shape type="mesh" filename="meshes/coral18.ply"/>
+    <transform>
+      <matrix value="67.447,0,0,4.1565,  0,5.0921e-06,-67.447,-56.394,  0,67.447,5.0921e-06,1.5144,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/coralV2_diff.png"/>
+      <texture name="roughness" type="constant" value="0.55279"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <shape type="mesh" filename="meshes/coral26.ply"/>
+    <transform>
+      <matrix value="71.624,43.789,-3.4462,3.9159,  -5.5459,2.4761,-83.8,-54.323,  -43.573,71.664,5.0011,5.8162,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="BrickOldRound03_001" type="principled">
+      <texture name="baseColor" type="image" filename="textures/3td_BrickOldRound_03.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" id="BrickOldRound03_001.000" type="image" filename="textures/3td_BrickOldRound_03_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_0_CathedralRuinOne300.ply"/>
+    <transform>
+      <matrix value="1,0,0,-45,  0,7.5498e-08,-1,-10,  0,1,7.5498e-08,2,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="FloorBrick_color_02A_001" type="principled">
+      <texture name="baseColor" type="image" filename="textures/2td_FloorBrick_color_02A.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" id="FloorBrick_color_02A_001.000" type="image" filename="textures/2td_FloorBrick_color_02_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_1_CathedralRuinOne300.ply"/>
+    <transform>
+      <matrix value="1,0,0,-45,  0,7.5498e-08,-1,-10,  0,1,7.5498e-08,2,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="BrickDebris01_001" type="principled">
+      <texture name="baseColor" type="image" filename="textures/3td_BrickDebris_01.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" id="BrickDebris01_001.000" type="image" filename="textures/3td_BrickDebris_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_2_CathedralRuinOne300.ply"/>
+    <transform>
+      <matrix value="1,0,0,-45,  0,7.5498e-08,-1,-10,  0,1,7.5498e-08,2,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="BrickOldColor34_001" type="principled">
+      <texture name="baseColor" type="image" filename="textures/3td_BrickOldColor_34.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" id="BrickOldColor34_001.000" type="image" filename="textures/3td_BrickOldColor_34_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_3_CathedralRuinOne300.ply"/>
+    <transform>
+      <matrix value="1,0,0,-45,  0,7.5498e-08,-1,-10,  0,1,7.5498e-08,2,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf id="WoodDebris17_001" type="principled">
+      <texture name="baseColor" type="image" filename="textures/3td_WoodDebris_17.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" id="WoodDebris17_001.000" type="image" filename="textures/3td_WoodDebris_17_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_4_CathedralRuinOne300.ply"/>
+    <transform>
+      <matrix value="1,0,0,-45,  0,7.5498e-08,-1,-10,  0,1,7.5498e-08,2,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/3td_ConcreteDirty_01.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_ConcreteDirty_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_5_CathedralRuinOne300.ply"/>
+    <transform>
+      <matrix value="1,0,0,-45,  0,7.5498e-08,-1,-10,  0,1,7.5498e-08,2,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="BrickOldRound03_001"/>
+    <ref name="normal" id="BrickOldRound03_001.000"/>
+    <shape type="mesh" filename="meshes/_m_0_collision-1.ply"/>
+    <transform>
+      <matrix value="1,0,0,-45,  0,7.5498e-08,-1,-10,  0,1,7.5498e-08,2,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="FloorBrick_color_02A_001"/>
+    <ref name="normal" id="FloorBrick_color_02A_001.000"/>
+    <shape type="mesh" filename="meshes/_m_1_collision-1.ply"/>
+    <transform>
+      <matrix value="1,0,0,-45,  0,7.5498e-08,-1,-10,  0,1,7.5498e-08,2,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="BrickDebris01_001"/>
+    <ref name="normal" id="BrickDebris01_001.000"/>
+    <shape type="mesh" filename="meshes/_m_2_collision-1.ply"/>
+    <transform>
+      <matrix value="1,0,0,-45,  0,7.5498e-08,-1,-10,  0,1,7.5498e-08,2,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="BrickOldColor34_001"/>
+    <ref name="normal" id="BrickOldColor34_001.000"/>
+    <shape type="mesh" filename="meshes/_m_3_collision-1.ply"/>
+    <transform>
+      <matrix value="1,0,0,-45,  0,7.5498e-08,-1,-10,  0,1,7.5498e-08,2,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <ref id="WoodDebris17_001"/>
+    <ref name="normal" id="WoodDebris17_001.000"/>
+    <shape type="mesh" filename="meshes/_m_4_collision-1.ply"/>
+    <transform>
+      <matrix value="1,0,0,-45,  0,7.5498e-08,-1,-10,  0,1,7.5498e-08,2,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" id="Image Texture" type="image" filename="textures/3td_ConcreteStain_01.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_ConcreteStain_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_0_RuinWallSegOne300.ply"/>
+    <transform>
+      <matrix value="0.17831,0,0,-26.811,  0,0.17831,0,-30.758,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <ref name="baseColor" id="Image Texture"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_Concrete_mossy_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_1_RuinWallSegOne300.ply"/>
+    <transform>
+      <matrix value="0.17831,0,0,-26.811,  0,0.17831,0,-30.758,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.10462,0.097587,0.10462"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_BrickOldGray_02_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_2_RuinWallSegOne300.ply"/>
+    <transform>
+      <matrix value="0.17831,0,0,-26.811,  0,0.17831,0,-30.758,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" id="Image Texture.000" type="image" filename="textures/3td_ConcreteStain_01.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_ConcreteStain_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_0_RuinWallSegOne300.002.ply"/>
+    <transform>
+      <matrix value="-0.17831,1.5588e-08,0,-11.952,  -1.5588e-08,-0.17831,0,-30.715,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <ref name="baseColor" id="Image Texture.000"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_Concrete_mossy_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_1_RuinWallSegOne300.002.ply"/>
+    <transform>
+      <matrix value="-0.17831,1.5588e-08,0,-11.952,  -1.5588e-08,-0.17831,0,-30.715,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.10462,0.097587,0.10462"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_BrickOldGray_02_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_2_RuinWallSegOne300.002.ply"/>
+    <transform>
+      <matrix value="-0.17831,1.5588e-08,0,-11.952,  -1.5588e-08,-0.17831,0,-30.715,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" id="Image Texture.001" type="image" filename="textures/3td_ConcreteStain_01.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_ConcreteStain_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_0_RuinWallSegOne300.003.ply"/>
+    <transform>
+      <matrix value="-0.17831,1.5588e-08,0,14.02,  -1.5588e-08,-0.17831,0,-30.715,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <ref name="baseColor" id="Image Texture.001"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_Concrete_mossy_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_1_RuinWallSegOne300.003.ply"/>
+    <transform>
+      <matrix value="-0.17831,1.5588e-08,0,14.02,  -1.5588e-08,-0.17831,0,-30.715,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.10462,0.097587,0.10462"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_BrickOldGray_02_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_2_RuinWallSegOne300.003.ply"/>
+    <transform>
+      <matrix value="-0.17831,1.5588e-08,0,14.02,  -1.5588e-08,-0.17831,0,-30.715,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" id="Image Texture.002" type="image" filename="textures/3td_ConcreteStain_01.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_ConcreteStain_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_0_RuinWallSegOne300.004.ply"/>
+    <transform>
+      <matrix value="-7.794e-09,-0.17831,0,35.176,  0.17831,-7.794e-09,0,-8.8124,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <ref name="baseColor" id="Image Texture.002"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_Concrete_mossy_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_1_RuinWallSegOne300.004.ply"/>
+    <transform>
+      <matrix value="-7.794e-09,-0.17831,0,35.176,  0.17831,-7.794e-09,0,-8.8124,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.10462,0.097587,0.10462"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_BrickOldGray_02_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_2_RuinWallSegOne300.004.ply"/>
+    <transform>
+      <matrix value="-7.794e-09,-0.17831,0,35.176,  0.17831,-7.794e-09,0,-8.8124,  0,0,0.17831,4.852,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.10462,0.097587,0.10462"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_BrickOldRound_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_0_foundationRuinOne200.001.ply"/>
+    <transform>
+      <matrix value="3.4437e-08,1.3353e-08,0.17686,34.954,  0.17686,2.1084e-08,-3.4437e-08,15.645,  -2.1084e-08,0.17686,-1.3353e-08,1.827,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.10462,0.097587,0.10462"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_LoneBrick_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_1_foundationRuinOne200.001.ply"/>
+    <transform>
+      <matrix value="3.4437e-08,1.3353e-08,0.17686,34.954,  0.17686,2.1084e-08,-3.4437e-08,15.645,  -2.1084e-08,0.17686,-1.3353e-08,1.827,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.10462,0.097587,0.10462"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_BrickOldRound_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_0_foundationRuinOne200.003.ply"/>
+    <transform>
+      <matrix value="0.17686,1.3353e-08,-4.2167e-08,32.51,  -4.2167e-08,2.1084e-08,-0.17686,-30.798,  -1.3353e-08,0.17686,2.1084e-08,1.827,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.10462,0.097587,0.10462"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_LoneBrick_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_1_foundationRuinOne200.003.ply"/>
+    <transform>
+      <matrix value="0.17686,1.3353e-08,-4.2167e-08,32.51,  -4.2167e-08,2.1084e-08,-0.17686,-30.798,  -1.3353e-08,0.17686,2.1084e-08,1.827,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/Image_0.png"/>
+      <texture name="roughness" type="image" filename="textures/Image_1.001.png"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/Image_2.png" linear="true"/>
+    <shape type="mesh" filename="meshes/Mesh_0.ply"/>
+    <transform>
+      <matrix value="0.0020673,0,0,0.89724,  0,0.0012763,0,-51.099,  0,0,0.0019218,10.953,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/Image_5.png"/>
+      <texture name="roughness" type="image" filename="textures/Image_6.001.png"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/Image_7.png" linear="true"/>
+    <shape type="mesh" filename="meshes/Mesh_1.ply"/>
+    <transform>
+      <matrix value="0.0020673,0,0,0.89724,  0,0.0012763,0,-51.099,  0,0,0.0019218,10.953,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/Image_9.png"/>
+      <texture name="roughness" type="image" filename="textures/Image_10.001.png"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/Image_11.png" linear="true"/>
+    <shape type="mesh" filename="meshes/Mesh_2.ply"/>
+    <transform>
+      <matrix value="0.0020673,0,0,0.89724,  0,0.0012763,0,-51.099,  0,0,0.0019218,10.953,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/Image_13.png"/>
+      <texture name="roughness" type="image" filename="textures/Image_14.001.png"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/Image_15.png" linear="true"/>
+    <shape type="mesh" filename="meshes/Mesh_3.ply"/>
+    <transform>
+      <matrix value="0.0020673,0,0,0.89724,  0,0.0012763,0,-51.099,  0,0,0.0019218,10.953,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="image" filename="textures/3td_BrickRoundGrass_01.jpg"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_BrickRoundGrass_01_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_0_TempleRuinTwo300.001.ply"/>
+    <transform>
+      <matrix value="0.14604,-0.093875,0,21.912,  0.093875,0.14604,0,-17.488,  0,0,0.17361,0.55265,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.17175,0.15988,0.17176"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_BrickOldSharp_03_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_1_TempleRuinTwo300.001.ply"/>
+    <transform>
+      <matrix value="0.14604,-0.093875,0,21.912,  0.093875,0.14604,0,-17.488,  0,0,0.17361,0.55265,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.18447,0.043735,0.0021247"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0.37045"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="image" filename="textures/3td_BrickOldGray_02_NRM.png"/>
+    <shape type="mesh" filename="meshes/_m_2_TempleRuinTwo300.001.ply"/>
+    <transform>
+      <matrix value="0.14604,-0.093875,0,21.912,  0.093875,0.14604,0,-17.488,  0,0,0.17361,0.55265,  0,0,0,1"/>
+    </transform>
+  </instance>
+  <instance>
+    <bsdf type="principled">
+      <texture name="baseColor" type="constant" value="0.10462,0.097587,0.10462"/>
+      <texture name="roughness" type="constant" value="0.5"/>
+      <texture name="metallic" type="constant" value="0"/>
+      <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <texture name="normal" type="constant" value="0"/>
+    <shape type="mesh" filename="meshes/_m_3_TempleRuinTwo300.001.ply"/>
+    <transform>
+      <matrix value="0.14604,-0.093875,0,21.912,  0.093875,0.14604,0,-17.488,  0,0,0.17361,0.55265,  0,0,0,1"/>
+    </transform>
+  </instance>
+    <instance>
+    <shape type="sdf"/>
+    <bsdf type="principled">
+        <texture name="baseColor" type="constant" value="0.8,0.8,0.2"/>
+        <texture name="roughness" type="constant" value="0.9"/>
+        <texture name="metallic" type="constant" value="0.3"/>
+        <texture name="specular" type="constant" value="0"/>
+    </bsdf>
+    <transform>
+        <scale value="0.5"/>
+        <rotate axis="1,0,0" angle="90"/>
+        <rotate axis="0,0,1" angle="-90"/>
+        <translate z="7"/>
+        <translate y="-4"/>
+    </transform>
+  </instance>
+  <light type="envmap">
+    <texture type="constant" value="0.050876,0.050876,0.050876"/>
+    <transform>
+      <matrix value="1,0,0,0,  0,0,1,0,  0,-1,0,0,  0,0,0,1"/>
+    </transform>
+  </light>
+</scene>
+<!-- Volume Integrator with Bidirectional Ray tracing using photon map -->
+<integrator type="volume" depth="10">
+  <ref id="scene"/>
+  <image id="dwarka"/>
+  <sampler type="independent" count="64"/>
+</integrator>
+
+<!-- Post Processing -->
+<postprocess type="color_grading">
+    <ref name="input" id="dwarka"/>
+    <image id="dwarka_blue_enhanced"/>
+</postprocess>
+
+<postprocess type="denoise">
+    <ref name="input" id="dwarka_blue_enhanced"/>
+    <image id="dwarka_postprocessed"/>
+</postprocess>
