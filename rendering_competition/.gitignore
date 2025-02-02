@@ -1,0 +1,11 @@
+*
+!.gitignore
+!dwarka.xml
+!meshes
+!textures
+!dwarka_pathtracer.exr
+!dwarka_perspective.exr
+!dwarka_bidirectional.exr
+!dwarka.exr
+!dwarka_blue_enhanced.exr
+!dwarka_postprocessed.exr

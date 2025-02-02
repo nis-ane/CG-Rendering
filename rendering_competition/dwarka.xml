@@ -195,6 +195,8 @@
       <matrix value="2,0,0,-73.962,  0,2,3.2584e-07,6.5542,  0,-3.2584e-07,2,0,  0,0,0,1"/>
     </transform>
   </instance>
+
+  <!-- Water Mesh -->
   <instance>
        <bsdf type="dielectric">
       <texture name="ior" type="constant" value="1.33"/>
@@ -839,7 +841,9 @@
       <matrix value="0.14604,-0.093875,0,21.912,  0.093875,0.14604,0,-17.488,  0,0,0.17361,0.55265,  0,0,0,1"/>
     </transform>
   </instance>
-    <instance>
+
+  <!-- SDF IDOL SHAPE -->
+  <instance>
     <shape type="sdf"/>
     <bsdf type="principled">
         <texture name="baseColor" type="constant" value="0.8,0.8,0.2"/>
