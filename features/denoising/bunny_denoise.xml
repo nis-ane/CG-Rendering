@@ -1,0 +1,73 @@
+<integrator type="pathtracer" depth="4">
+    <scene id="scene">
+    <camera type="perspective" id="camera">
+        <integer name="width" value="512"/>
+        <integer name="height" value="512"/>
+
+        <string name="fovAxis" value="x"/>
+        <float name="fov" value="30"/>
+
+        <transform>
+            <rotate axis="1,0,0" angle="-2.5"/>
+            <translate z="-5"/>
+        </transform>
+    </camera>
+
+    <instance>
+        <shape type="sphere"/>
+        <emission type="lambertian">
+            <texture name="emission" type="constant" value="2,0.5,0.1"/>
+        </emission>
+        <transform>
+            <scale value="2"/>
+            <translate x="2.5" y="-2" z="1"/>
+        </transform>
+    </instance>
+    <instance>
+        <shape type="sphere"/>
+        <emission type="lambertian">
+            <texture name="emission" type="constant" value="0.2,0.7,3"/>
+        </emission>
+        <transform>
+            <scale value="2"/>
+            <translate x="-2.5" y="-2" z="1"/>
+        </transform>
+    </instance>
+
+    <instance>
+        <shape type="mesh" filename="./../../tests//meshes/bunny.ply"/>  
+        <bsdf type="diffuse">
+            <texture name="albedo" type="constant" value="0.9,0.5,0.5"/>
+        </bsdf>
+        <transform>
+            <rotate axis="1,0,0" angle="90"/>
+            <translate x="0.18" y="1.03"/>
+        </transform>
+    </instance>
+    <instance>
+        <shape type="rectangle"/>
+        <bsdf type="diffuse">
+            <texture name="albedo" type="checkerboard" scale="32" color0="0.1" color1="0.9"/>
+        </bsdf>
+        <transform>
+            <rotate axis="1,0,0" angle="90"/>
+            <scale value="10"/>
+            <translate y="1"/>
+        </transform>
+    </instance>
+</scene>
+    <!-- this image tag should already be present for scenes exported from blender -->
+    <!-- if not you can either add it manually or just use the default id "noisy" in the postprocess -->
+    <!-- you will see what that means soon :) -->
+    <image id="bunny"/>
+    <sampler type="independent" count="16"/>
+</integrator>
+
+<postprocess type="denoise">
+    <!-- using <ref/> you can reference tags using an id you assigned to them. -->
+    <!-- In this case you can make use of this by referencing the output image of your renderer -->
+    <!-- and using it as an input for this postprocess. -->
+    <!-- If you did not add an image tag to the integrator, you can just use "noisy" as the id here. -->
+    <ref name="input" id="bunny"/>
+    <image id="denoised_bunny"/>
+</postprocess>
