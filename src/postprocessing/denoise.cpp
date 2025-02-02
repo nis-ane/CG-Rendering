@@ -2,6 +2,7 @@
  * @brief Contains the denoise interface.
  */
 
+#ifdef LW_WITH_OIDN
 #include <lightwave.hpp>
 #include "OpenImageDenoise/oidn.hpp" //oidn-2.3.2.x86_64.macos/include/OpenImageDenoise/oidn.hpp
 
@@ -88,4 +89,4 @@ namespace lightwave
 
 }
 REGISTER_POSTPROCESS(Denoise, "denoise")
-
+#endif 
